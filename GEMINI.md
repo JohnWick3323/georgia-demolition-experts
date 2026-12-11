@@ -38,6 +38,7 @@
   - `locations/index.astro`, `locations/[city].astro`, `locations/[city]/[service]/index.astro`, `locations/[city]/[service]/[subservice].astro` (Wave 1 prunes `WAVE1_PRUNED_SUBSERVICES` on Tier B; `30` impression URLs 301-redirected to parent categories in `public/_redirects`)
   - Static pages: `index.astro`, `about.astro`, `contact.astro`, `faqs.astro`, `credentials.astro`, `disposal.astro`, `privacy-policy.astro`, `terms-and-conditions.astro`, `404.astro`
 - `public/` — Static images (`public/images/`), `robots.txt` (explicit AI crawler allowances), `llms.txt`, `_redirects`, `_headers` (Cloudflare Pages security + cache headers)
+- `functions/` — Cloudflare Pages Functions (`north-carolina/[[path]].js`, `south-carolina/[[path]].js` returning `HTTP 410 Gone` + `X-Robots-Tag: noindex, nofollow` for legacy out-of-state URLs)
 - `astro.config.mjs` — Segmented XML sitemap (`core`, `services`, `places`, `matrix`, `entryLimit: 500`)
 
 ## Routing & Programmatic SEO Conventions

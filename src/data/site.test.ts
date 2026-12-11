@@ -169,5 +169,17 @@ describe('Services & Sitework integrity', () => {
     const configSrc = readFileSync(join(process.cwd(), 'astro.config.mjs'), 'utf8');
     expect(configSrc).toContain('sitemap-index.xml');
     expect(configSrc).toContain('entryLimit = 500');
+
+    const redirectsSrc = readFileSync(join(process.cwd(), 'public/_redirects'), 'utf8');
+    expect(redirectsSrc.toLowerCase()).not.toContain('carolina');
+
+    for (const fnRel of [
+      'functions/north-carolina/[[path]].js',
+      'functions/south-carolina/[[path]].js',
+    ]) {
+      const fnSrc = readFileSync(join(process.cwd(), fnRel), 'utf8');
+      expect(fnSrc).toContain('status: 410');
+      expect(fnSrc).toContain('noindex, nofollow');
+    }
   });
 });
