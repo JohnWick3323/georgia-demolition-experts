@@ -4,7 +4,7 @@ import Header from '../../../../components/Header.astro';
 import Footer from '../../../../components/Footer.astro';
 import CTASection from '../../../../components/CTASection.astro';
 import ContactForm from '../../../../components/ContactForm.astro';
-import { mainServices, type SubService, type MainService } from '../../../../data/services';
+import { mainServices, WAVE1_PRUNED_SUBSERVICES, type SubService, type MainService } from '../../../../data/services';
 import { getContentForService, type ServiceContentSections } from '../../../../data/services/common-content';
 import { buildLocalParagraph, buildAreasServed, buildLocalFaqs } from '../../../../data/services/local-context';
 import { locations, type Location } from '../../../../data/locations';
@@ -18,10 +18,12 @@ export function getStaticPaths() {
   );
   return expandableLocations.flatMap(loc =>
     mainServices.flatMap(ms =>
-      ms.subServices.map(sub => ({
-        params: { city: loc.slug, service: ms.slug, subservice: sub.slug },
-        props: { location: loc, category: ms, subService: sub }
-      }))
+      ms.subServices
+        .filter(sub => !WAVE1_PRUNED_SUBSERVICES.has(sub.slug))
+        .map(sub => ({
+          params: { city: loc.slug, service: ms.slug, subservice: sub.slug },
+          props: { location: loc, category: ms, subService: sub }
+        }))
     )
   );
 }
@@ -58,13 +60,15 @@ const breadcrumbs = [
 ];
 
 // Sibling sub-services for cross-linking
-const siblingSubServices = category.subServices.filter(s => s.slug !== subService.slug);
+const siblingSubServices = category.subServices.filter(
+  s => s.slug !== subService.slug && !WAVE1_PRUNED_SUBSERVICES.has(s.slug)
+);
 
 // Other categories in this city (for cross-linking)
 const otherCategories = mainServices.filter(ms => ms.slug !== category.slug);
 
 // Schema
-const serviceSchema = JSON.stringify({
+const serviceSchemaObj = {
   "@context": "https://schema.org",
   "@type": "Service",
   "name": `${subService.name} in ${location.name}, GA`,
@@ -77,29 +81,34 @@ const serviceSchema = JSON.stringify({
     "containedIn": { "@type": "AdministrativeArea", "name": location.county + " County" }
   },
   "provider": { "@id": `${site.url}/#organization` }
-});
+};
 
 const generatedFaqs: { question: string; answer: string }[] = [
   { question: `How much does ${subService.name.toLowerCase()} cost in ${location.name}, GA?`, answer: `${contentSections.typicalCostRange}. Get a free on-site estimate for your specific project in ${location.name}.` },
-  { question: `Do I need a permit for ${subService.name.toLowerCase()} in ${location.county} County?`, answer: `Yes, most ${subService.name.toLowerCase()} projects in ${location.county} County require demolition permits from the county building department. Georgia Demolition & Removal handles the entire permit process — from application to final inspection — for all ${location.name} projects.` },
+  { question: `Do I need a permit for ${subService.name.toLowerCase()} in ${location.county} County?`, answer: `Yes, most ${subService.name.toLowerCase()} projects in ${location.county} County require demolition permits from the city or county building office. Georgia Demolition & Removal coordinates ${location.county} County permit requirements, Georgia 811 locate schedules (2 full business days), and utility disconnect checks in writing prior to scheduling in ${location.name}.` },
   { question: `How long does ${subService.name.toLowerCase()} take in ${location.name}?`, answer: `Typical ${subService.name.toLowerCase()} in ${location.name} is completed within the timeline phases outlined for our Georgia operations. Specific timing depends on project scope, access, and ${location.county} County inspection schedules. We provide a detailed timeline during your free on-site estimate.` },
   { question: `Which areas do you serve for ${subService.name.toLowerCase()} near ${location.name}?`, answer: `We serve ${subService.name.toLowerCase()} in ${location.name} and all surrounding ${location.county} County communities. We also serve 576 cities across Georgia — from Chattahoochee to Camden, from the Blue Ridge Mountains to the Golden Isles.` },
   { question: `Is your ${subService.name.toLowerCase()} work in ${location.name} environmentally friendly?`, answer: `Yes. We use dust suppression systems, recycle concrete at Georgia-certified facilities, sort metals for scrap recycling, and follow Georgia EPD waste management regulations for all ${location.name} projects.` },
-  { question: `Are you licensed for ${subService.name.toLowerCase()} in ${location.name}?`, answer: `Yes, Georgia Demolition & Removal is fully licensed and insured for demolition work in ${location.name} and throughout Georgia. We carry general liability, pollution liability, and workers compensation insurance on every project.` },
-  { question: `How do I get started with ${subService.name.toLowerCase()} in ${location.name}?`, answer: `Contact Georgia Demolition & Removal for a free on-site estimate in ${location.name}. We assess your project, handle all permits, and schedule your demolition at a time that works for you.` }
+  { question: `Are you insured for ${subService.name.toLowerCase()} in ${location.name}?`, answer: `Yes. Georgia Demolition & Removal carries commercial general liability and workers compensation insurance across ${location.name} and throughout Georgia, with Certificates of Insurance (COI) available prior to mobilization.` },
+  { question: `How do I get started with ${subService.name.toLowerCase()} in ${location.name}?`, answer: `Contact Georgia Demolition & Removal for a free on-site estimate in ${location.name}. We assess your scope, confirm local permit and utility prerequisites, and schedule mobilization cleanly.` }
 ];
 
 const faqItems: { question: string; answer: string }[] = [
-  ...(contentSections.costFactors ? generatedFaqs : (subService.faqs ?? [])),
+  ...(subService.faqs?.length ? subService.faqs : contentSections.costFactors ? generatedFaqs : []),
   ...localFaqs,
 ];
 
-const faqSchema = JSON.stringify({
+const faqSchemaObj = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": faqItems.map((faq: {question: string; answer: string}) => ({
     "@type": "Question", "name": faq.question, "acceptedAnswer": { "@type": "Answer", "text": faq.answer }
   }))
+};
+
+const combinedSchema = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [serviceSchemaObj, faqSchemaObj]
 });
 ---
 
@@ -107,7 +116,7 @@ const faqSchema = JSON.stringify({
   title={title}
   description={description}
   breadcrumbs={breadcrumbs}
-  schemaOverride={faqSchema}
+  schemaOverride={combinedSchema}
 >
   <Header slot="header" />
 

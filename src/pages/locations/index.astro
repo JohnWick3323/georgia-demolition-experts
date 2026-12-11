@@ -4,7 +4,6 @@ import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import CTASection from '../../components/CTASection.astro';
 import { locations } from '../../data/locations';
-import { site } from '../../data/site';
 
 const grouped = locations.reduce<Record<string, typeof locations>>((acc, loc) => {
   if (!acc[loc.region]) acc[loc.region] = [];
@@ -15,15 +14,6 @@ const grouped = locations.reduce<Record<string, typeof locations>>((acc, loc) =>
 const breadcrumbs = [
   { name: 'Service Areas', url: '/locations/' }
 ];
-
-const breadcrumbSchema = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    { "@type": "ListItem", "position": 1, "name": "Home", "item": site.url + "/" },
-    { "@type": "ListItem", "position": 2, "name": "Service Areas", "item": site.url + "/locations/" }
-  ]
-};
 ---
 
 <BaseLayout
@@ -31,7 +21,6 @@ const breadcrumbSchema = {
   description="Find licensed demolition services near you in 576 Georgia cities, towns, and communities. Fast mobilization, free on-site estimates for residential, commercial & industrial demo."
   breadcrumbs={breadcrumbs}
 >
-  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
   <Header slot="header" />
 
   <!-- Hero -->

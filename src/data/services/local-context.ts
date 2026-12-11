@@ -49,7 +49,7 @@ export function localConditionsSentence(loc: Location, serviceLabel: string): st
 export function localContextSentence(loc: Location, serviceLabel: string): string {
   const anchor = landmarkOf(loc) ?? neighborhoodOf(loc);
   if (!anchor) {
-    return `${serviceLabel} crews working in ${loc.name} serve ${loc.county} County and the surrounding ${loc.region} area with licensed, insured demolition.`;
+    return `${serviceLabel} crews working in ${loc.name} serve ${loc.county} County and the surrounding ${loc.region} area with owned equipment and written site scopes.`;
   }
   return `Our ${serviceLabel.toLowerCase()} crews know ${loc.name} well — from projects near ${anchor} to ${loc.county} County's residential streets — and schedule work to minimize disruption to neighbors.`;
 }
@@ -113,7 +113,7 @@ export function buildLocalChallenges(loc: Location): string[] {
 
   // Permit/inspection framing (always)
   challenges.push(
-    `We coordinate ${loc.county} County permits and final inspections for every ${loc.name} project so your timeline stays on track.`
+    `Local ${loc.county} County building permit requirements, utility disconnect checks, and Georgia 811 locate schedules are confirmed before mobilization in ${loc.name}.`
   );
 
   return challenges.slice(0, 4);
@@ -152,8 +152,8 @@ export function buildLocalFaqs(loc: Location, serviceLabel: string): { question:
   const faqs: { question: string; answer: string }[] = [];
 
   faqs.push({
-    question: `Do you handle ${loc.county} County permits for ${l} in ${loc.name}?`,
-    answer: `Yes. Georgia Demolition & Removal manages the full ${loc.county} County permit process — application, fees, and final inspection — for every ${l} project in ${loc.name}.`,
+    question: `How do ${loc.county} County permits and Georgia 811 work for ${l} in ${loc.name}?`,
+    answer: `We confirm ${loc.county} County municipal permit requirements, Georgia 811 locate windows (2 full business days before digging), and utility disconnect prerequisites in writing prior to mobilizing in ${loc.name}.`,
   });
 
   const soil = loc.soilType ? loc.soilType.replace(/\s+soil(s)?$/i, '').trim() : 'local soil conditions';

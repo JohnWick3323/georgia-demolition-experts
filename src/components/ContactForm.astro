@@ -1,9 +1,12 @@
 ---
+import { site } from '../data/site';
+
 interface Props {
   title?: string;
   subtitle?: string;
   isDark?: boolean;
   compact?: boolean;
+  formId?: string;
 }
 
 const {
@@ -11,7 +14,11 @@ const {
   subtitle = "We respond within 1 business day. Serving all 159 Georgia counties statewide.",
   isDark = false,
   compact = false,
+  formId,
 } = Astro.props;
+
+const resolvedFormId = formId ?? (compact && site.ghlShortFormId ? site.ghlShortFormId : site.ghlFormId);
+const frameHeight = compact ? (site.ghlShortFormId ? '460px' : '600px') : '831px';
 ---
 
 <div class={`rounded-2xl overflow-hidden ${isDark ? 'bg-neutral-900 border border-neutral-800' : 'bg-white border border-neutral-100 shadow-xl'}`}>
@@ -30,9 +37,9 @@ const {
     </div>
   )}
   <iframe
-    src="https://link.westlanddre.com/widget/form/XoJVeWMaNl1Ss98RouWi"
-    style={`width:100%;height:${compact ? '600px' : '831px'};border:none;`}
-    id="inline-XoJVeWMaNl1Ss98RouWi"
+    src={`https://link.westlanddre.com/widget/form/${resolvedFormId}`}
+    style={`width:100%;height:${frameHeight};border:none;`}
+    id={`inline-${resolvedFormId}`}
     data-layout="{'id':'INLINE'}"
     data-trigger-type="alwaysShow"
     data-trigger-value=""
@@ -41,9 +48,9 @@ const {
     data-deactivation-type="neverDeactivate"
     data-deactivation-value=""
     data-form-name="Georgia Demolition Form"
-    data-height="831"
-    data-layout-iframe-id="inline-XoJVeWMaNl1Ss98RouWi"
-    data-form-id="XoJVeWMaNl1Ss98RouWi"
+    data-height={compact ? '600' : '831'}
+    data-layout-iframe-id={`inline-${resolvedFormId}`}
+    data-form-id={resolvedFormId}
     title="Georgia Demolition Form"
   ></iframe>
 </div>

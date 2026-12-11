@@ -5,8 +5,10 @@ import Footer from '../../../components/Footer.astro';
 import CTASection from '../../../components/CTASection.astro';
 import ContactForm from '../../../components/ContactForm.astro';
 import FAQAccordion from '../../../components/FAQAccordion.tsx';
-import { mainServices, type SubService, type MainService } from '../../../data/services';
+import SiteworkDetails from '../../../components/SiteworkDetails.astro';
+import { mainServices, serviceScopeNotes, type SubService, type MainService } from '../../../data/services';
 import { getContentForService, type ServiceContentSections } from '../../../data/services/common-content';
+import { findSitework } from '../../../data/services/sitework';
 import { site } from '../../../data/site';
 
 export function getStaticPaths() {
@@ -25,6 +27,9 @@ interface Props {
 
 const { service, category } = Astro.props;
 
+const sitework = findSitework(category.slug, service.slug);
+const displayName = sitework?.label ?? service.name;
+
 const contentSections: ServiceContentSections = getContentForService(service.slug);
 
 const categoryImages: Record<string, string> = {
@@ -36,13 +41,28 @@ const categoryImages: Record<string, string> = {
 };
 const contentImage = categoryImages[category.slug] || '/images/services/excavator-demolition.webp';
 
+const matchedCostGuideMap: Record<string, { label: string; href: string }> = {
+  'home-demolition': { label: 'House Demolition Cost Guide & Calculator', href: '/costs/house-demolition-cost-georgia/' },
+  'house-demolition': { label: 'House Demolition Cost Guide & Calculator', href: '/costs/house-demolition-cost-georgia/' },
+  'mobile-home-removal': { label: 'Mobile Home Removal Cost Guide', href: '/costs/mobile-home-removal-cost-georgia/' },
+  'pool-removal': { label: 'Inground Pool Removal Cost Guide', href: '/costs/pool-removal-cost-georgia/' },
+  'concrete-removal': { label: 'Concrete Driveway & Slab Cost Guide', href: '/costs/concrete-demolition-cost-georgia/' },
+  'site-clearing-land-preparation': { label: 'Land Clearing Cost per Acre Guide', href: '/costs/land-clearing-cost-georgia/' },
+  'excavation-services': { label: 'Basement & Site Excavation Cost Guide', href: '/costs/basement-excavation-cost-georgia/' },
+};
+const matchedCostGuide = matchedCostGuideMap[service.slug] ?? {
+  label: 'Georgia Demolition Cost Calculator',
+  href: '/costs/',
+};
+const scopeNote = serviceScopeNotes[service.slug];
+
 const breadcrumbs = [
   { name: "Services", url: "/services/" },
   { name: category.name, url: `/services/${category.slug}/` },
-  { name: service.name, url: `/services/${category.slug}/${service.slug}/` }
+  { name: displayName, url: `/services/${category.slug}/${service.slug}/` }
 ];
 
-const faqSchema = service.faqs && service.faqs.length > 0 ? JSON.stringify({
+const faqSchema = !sitework && service.faqs && service.faqs.length > 0 ? JSON.stringify({
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": service.faqs.map((faq: {question: string; answer: string}) => ({
@@ -50,51 +70,96 @@ const faqSchema = service.faqs && service.faqs.length > 0 ? JSON.stringify({
   }))
 }) : null;
 
-const serviceSchema = JSON.stringify({
-  "@context": "https://schema.org",
+const serviceSchemaObj = {
   "@type": "Service",
-  "name": service.name,
-  "description": service.description,
+  "name": sitework ? sitework.heroHeading : service.name,
+  "description": sitework ? sitework.metaDescription : service.description,
+  "url": `${site.url}/services/${category.slug}/${service.slug}/`,
   "provider": { "@id": `${site.url}/#organization` },
   "areaServed": { "@type": "State", "name": "Georgia" }
+};
+
+const siteworkSchema = sitework ? JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    serviceSchemaObj,
+    {
+      "@type": "ImageObject",
+      "url": `${site.url}${sitework.heroImage.w1280}`,
+      "width": sitework.heroImage.width,
+      "height": sitework.heroImage.height,
+      "caption": sitework.heroImage.alt
+    }
+  ]
+}) : null;
+
+const serviceSchema = JSON.stringify({
+  "@context": "https://schema.org",
+  ...serviceSchemaObj
 });
 ---
 
 <BaseLayout
-  title={`${service.name} in Georgia | Licensed Contractors`}
-  description={service.metaDescription}
+  title={sitework ? sitework.seoTitle : `${service.name} in Georgia | Licensed Contractors`}
+  rawTitle={Boolean(sitework)}
+  description={sitework ? sitework.metaDescription : service.metaDescription}
+  image={sitework ? sitework.heroImage.w1280 : undefined}
   breadcrumbs={breadcrumbs}
-  schemaOverride={faqSchema ?? serviceSchema}
+  schemaOverride={siteworkSchema ?? faqSchema ?? serviceSchema}
 >
   <Header slot="header" />
 
-  <!-- Breadcrumb -->
-  <nav class="bg-neutral-100 border-b border-neutral-200 pt-[72px]">
-    <div class="max-w-7xl mx-auto px-6 py-3">
-      <ol class="flex items-center gap-2 text-xs flex-wrap font-body text-neutral-500">
-        <li><a href="/" class="hover:text-primary-600 transition-colors">Home</a></li>
-        <li class="text-neutral-300">/</li>
-        <li><a href="/services/" class="hover:text-primary-600 transition-colors">Services</a></li>
-        <li class="text-neutral-300">/</li>
-        <li><a href={`/services/${category.slug}/`} class="hover:text-primary-600 transition-colors">{category.name}</a></li>
-        <li class="text-neutral-300">/</li>
-        <li class="text-neutral-700 font-medium">{service.name}</li>
-      </ol>
-    </div>
-  </nav>
-
-  <!-- Hero -->
-  <section class="relative text-white py-16" aria-label={`${service.name} demolition service in Georgia`} style={`background:linear-gradient(rgba(0,0,0,0.72),rgba(0,0,0,0.65)), url('${category.image || "/images/hero-services.webp"}') center/cover no-repeat`}>
-    <div class="max-w-7xl mx-auto px-6">
+  <!-- Hero (with integrated breadcrumb for crisp transparent-header contrast) -->
+  <section
+    class="relative text-white pt-28 pb-16 overflow-hidden bg-neutral-900"
+    aria-label={sitework ? sitework.heroHeading : `${service.name} demolition service in Georgia`}
+    style={sitework ? undefined : `background:linear-gradient(rgba(0,0,0,0.72),rgba(0,0,0,0.65)), url('${category.image || "/images/hero-services.webp"}') center/cover no-repeat`}
+  >
+    {sitework && (
+      <Fragment>
+        <img
+          src={sitework.heroImage.w1280}
+          srcset={`${sitework.heroImage.w640} 640w, ${sitework.heroImage.w1280} 1280w`}
+          sizes="100vw"
+          width={sitework.heroImage.width}
+          height={sitework.heroImage.height}
+          alt={sitework.heroImage.alt}
+          fetchpriority="high"
+          decoding="sync"
+          class="absolute inset-0 w-full h-full object-cover object-center"
+        />
+        <div
+          aria-hidden="true"
+          class="absolute inset-0"
+          style="background:linear-gradient(to right, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.65) 55%, rgba(0,0,0,0.40) 100%)"
+        ></div>
+      </Fragment>
+    )}
+    <div class="relative z-10 max-w-7xl mx-auto px-6">
+      <nav class="mb-6" aria-label="Breadcrumb">
+        <ol class="flex items-center gap-2 text-xs flex-wrap font-body" style="color:rgba(255,255,255,0.72)">
+          <li><a href="/" class="hover:text-white transition-colors">Home</a></li>
+          <li class="text-white/40">/</li>
+          <li><a href="/services/" class="hover:text-white transition-colors">Services</a></li>
+          <li class="text-white/40">/</li>
+          <li><a href={`/services/${category.slug}/`} class="hover:text-white transition-colors">{category.name}</a></li>
+          <li class="text-white/40">/</li>
+          <li class="text-white font-medium">{displayName}</li>
+        </ol>
+      </nav>
       <div class="max-w-3xl">
         <div class="text-sm font-semibold mb-3 font-heading text-primary-300">{category.name}</div>
-        <h1 class="font-bold text-white mb-6 font-heading" style="font-size:clamp(2rem,4.5vw,3rem); line-height:1.15">{service.heroHeading}</h1>
-        <p class="text-lg mb-8 font-body text-white/80">{service.description}</p>
+        <h1 class="font-bold text-white mb-6 font-heading" style="font-size:clamp(2rem,4.5vw,3rem); line-height:1.15">
+          {sitework ? sitework.heroHeading : service.heroHeading}
+        </h1>
+        <p class="text-lg mb-8 font-body text-white/85">
+          {sitework ? sitework.heroLead : service.description}
+        </p>
         <div class="flex flex-col sm:flex-row gap-4">
-          <a href="/contact/" class="bg-primary-600 hover:bg-primary-700 text-white font-bold px-8 py-3.5 rounded-lg transition-all hover:-translate-y-0.5 shadow-lg font-heading">
-            Get Free Estimate
+          <a href="/contact/" class="bg-primary-600 hover:bg-primary-700 text-white font-bold px-8 py-3.5 rounded-lg transition-all hover:-translate-y-0.5 shadow-lg font-heading text-center">
+            {sitework ? 'Request an Estimate' : 'Get Free Estimate'}
           </a>
-          <a href={`tel:${site.phoneRaw}`} class="border-2 border-white text-white font-bold px-8 py-3.5 rounded-lg transition-all hover:-translate-y-0.5 font-heading hover:bg-white hover:text-neutral-900">
+          <a href={`tel:${site.phoneRaw}`} class="border-2 border-white text-white font-bold px-8 py-3.5 rounded-lg transition-all hover:-translate-y-0.5 font-heading hover:bg-white hover:text-neutral-900 text-center">
             {site.phone}
           </a>
         </div>
@@ -109,6 +174,10 @@ const serviceSchema = JSON.stringify({
         <!-- Main Content (2/3 width) -->
         <div class="lg:col-span-2 space-y-12">
 
+          {sitework ? (
+            <SiteworkDetails entry={sitework} />
+          ) : (
+          <Fragment>
           <!-- About / Intro -->
           <div>
             <h2 class="font-bold mb-4 font-heading text-neutral-900" style="font-size:1.8rem">About Our {service.name} Service</h2>
@@ -129,6 +198,55 @@ const serviceSchema = JSON.stringify({
                 ))}
               </div>
               <p class="text-sm font-body text-neutral-500">Costs vary based on project specifics. We provide a detailed written estimate after a free on-site assessment at your Georgia property — no obligation.</p>
+              <div class="mt-4 flex flex-wrap gap-3 text-xs font-heading font-semibold">
+                <a href={matchedCostGuide.href} class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary-50 text-primary-700 hover:bg-primary-100 transition-colors">
+                  {matchedCostGuide.label} →
+                </a>
+                <a href="/permits/" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-neutral-100 text-neutral-700 hover:bg-neutral-200 transition-colors">
+                  Georgia EPD &amp; 811 Permit Rules →
+                </a>
+                <a href="/disposal/" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-neutral-100 text-neutral-700 hover:bg-neutral-200 transition-colors">
+                  C&amp;D Disposal &amp; Recycling →
+                </a>
+              </div>
+            </div>
+          )}
+
+          {scopeNote && (
+            <div class="rounded-2xl border border-neutral-200 bg-neutral-50 p-6 space-y-5">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-primary-700 font-heading">Transparent Quote Boundaries</span>
+                <h2 class="font-bold mt-1 font-heading text-neutral-900" style="font-size:1.55rem">What Is Included vs. Excluded ({service.name})</h2>
+                <p class="text-sm text-neutral-600 font-body mt-2 leading-relaxed">{scopeNote.scopeExpectation}</p>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white rounded-xl p-5 border border-neutral-200">
+                  <h3 class="font-bold text-sm font-heading text-neutral-900 mb-3">Typically Included</h3>
+                  <ul class="space-y-2 text-sm font-body text-neutral-700">
+                    {scopeNote.whatIsIncluded.map((item) => (
+                      <li class="flex items-start gap-2">
+                        <span class="text-green-600 font-bold shrink-0">✓</span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-primary-200">
+                  <h3 class="font-bold text-sm font-heading text-neutral-900 mb-3">Excluded Unless Itemized</h3>
+                  <ul class="space-y-2 text-sm font-body text-neutral-700">
+                    {scopeNote.whatIsExcluded.map((item) => (
+                      <li class="flex items-start gap-2">
+                        <span class="text-primary-600 font-bold shrink-0">&times;</span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+              <div class="text-xs font-heading font-semibold flex flex-wrap gap-4 pt-1">
+                <a href="/credentials/" class="text-primary-700 hover:underline">Verify Insurance &amp; Pre-Work Paperwork →</a>
+                <a href="/disposal/" class="text-neutral-700 hover:text-primary-700 hover:underline">Where Georgia Debris &amp; Concrete Go →</a>
+              </div>
             </div>
           )}
 
@@ -307,6 +425,8 @@ const serviceSchema = JSON.stringify({
             <h2 class="font-bold mb-6 font-heading text-neutral-900" style="font-size:1.8rem">Frequently Asked Questions</h2>
             <FAQAccordion faqs={service.faqs} client:load />
           </div>
+          </Fragment>
+          )}
         </div>
 
         <!-- Sidebar -->
@@ -314,12 +434,13 @@ const serviceSchema = JSON.stringify({
           <!-- Sticky Sidebar Contact Form -->
           <div class="sticky top-28">
             <ContactForm
-              title={`Free ${service.name} Quote`}
-              subtitle="Licensed demolition experts. We respond within 1 business day."
+              title={sitework ? `Request ${sitework.slug === 'excavation-services' ? 'an Excavation' : 'a Land Clearing'} Estimate` : `Free ${service.name} Quote`}
+              subtitle={sitework ? 'Tell us where the property is and what work you need.' : 'Licensed demolition experts. We respond within 1 business day.'}
               compact={true}
             />
           </div>
 
+          {!sitework && (
           <!-- Quick Info Cards -->
           <div class="grid grid-cols-1 gap-3">
             {[
@@ -338,6 +459,7 @@ const serviceSchema = JSON.stringify({
               </div>
             ))}
           </div>
+          )}
 
           <!-- Other services -->
           <div class="rounded-xl p-6 bg-white border border-neutral-100">
@@ -358,6 +480,7 @@ const serviceSchema = JSON.stringify({
     </div>
   </section>
 
+  {!sitework && (
   <!-- Bottom Contact Form -->
   <section class="py-20 bg-neutral-50">
     <div class="max-w-3xl mx-auto px-6">
@@ -373,7 +496,11 @@ const serviceSchema = JSON.stringify({
       />
     </div>
   </section>
+  )}
 
-  <CTASection heading={`Ready for ${service.name} in Georgia?`} />
+  <CTASection
+    heading={sitework ? `Ready for ${displayName} in Georgia?` : `Ready for ${service.name} in Georgia?`}
+    subtext={sitework ? 'Share the property location and scope to request an on-site estimate.' : undefined}
+  />
   <Footer slot="footer" />
 </BaseLayout>

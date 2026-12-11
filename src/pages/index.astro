@@ -2,29 +2,21 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import CTASection from '../components/CTASection.astro';
 import FAQAccordion from '../components/FAQAccordion.tsx';
 import ContactForm from '../components/ContactForm.astro';
 import { mainServices } from '../data/services';
+import { siteworkServices, siteworkHref } from '../data/services/sitework';
 import { locations } from '../data/locations';
 import { site } from '../data/site';
 
 const featuredCities = locations.slice(0, 12);
 
-const serviceIcons: Record<string, string> = {
-  'residential-demolition': '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
-  'post-demolition': '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
-  'core-demolition': '<rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/>',
-  'specialized-demolition': '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
-  'ancillary-demolition': '<path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/>',
-};
-
 const homepageFaqs = [
-  { question: "Do you serve 576 cities across Georgia?", answer: "Yes. Georgia Demolition & Removal provides demolition and removal services across 576 cities across Georgia, from Rabun County in the northeast mountains to Camden County on the Florida border. We have equipment strategically positioned across the state for fast mobilization." },
-  { question: "Are you licensed and insured for demolition work in Georgia?", answer: "Yes. We are fully licensed and insured for demolition work in Georgia, carrying general liability insurance, pollution liability coverage, and workers compensation insurance. We maintain all required Georgia state licenses for demolition contracting." },
-  { question: "How much does demolition cost in Georgia?", answer: "Demolition costs in Georgia vary widely depending on the structure type, size, construction materials, hazardous materials present, and site conditions. Residential structure demolitions typically range from $5,000 to $25,000. We provide free on-site estimates for all projects." },
-  { question: "Do I need a permit for demolition in Georgia?", answer: "Most demolition projects in Georgia require permits from the county building department. We handle the permit process for you, including required notifications to Georgia EPD for asbestos, utility disconnections, and any other regulatory requirements." },
-  { question: "How do you handle asbestos before demolition?", answer: "We conduct or coordinate licensed asbestos surveys for all structures built before 1981, as required by Georgia EPD and federal NESHAP regulations. If asbestos is found, we coordinate licensed abatement before demolition begins." }
+  { question: "Do you serve all 159 Georgia counties?", answer: "Yes. Georgia Demolition & Removal provides residential, commercial, and land clearing demolition across Georgia's 159 counties — from North Georgia mountains to Coastal Georgia — with owned equipment and scheduled mobilization." },
+  { question: "Are you insured for demolition work in Georgia?", answer: "Yes. Crews operate with commercial general liability and workers compensation coverage, and you can request a current Certificate of Insurance (COI) and pre-work verification checklist before signing." },
+  { question: "How much does demolition cost in Georgia?", answer: "Total pricing depends on structure square footage, foundation or basement extraction, disposal weight, and site access. Use our interactive Georgia Cost Calculator to preview typical ranges, then request a written on-site walkthrough quote." },
+  { question: "Who coordinates Georgia permits and Georgia 811 locates?", answer: "Under O.C.G.A. § 25-9, Georgia 811 utility locates require at least two full business days prior to digging, while regulated commercial or multi-unit demolitions require a 10-working-day Georgia EPD GEOS asbestos notification. We clarify permit, survey, and utility disconnect responsibilities in writing before mobilization." },
+  { question: "What is normally excluded from a base demolition estimate?", answer: "Standard mechanical demolition estimates typically exclude pre-demo third-party asbestos surveys or RACM abatement, municipal water/gas/power meter pull fees, abandoned tank remediation, and engineered finish grading unless itemized explicitly in your written scope." }
 ];
 
 const testimonials = [
@@ -61,8 +53,9 @@ const faqSchema = {
 ---
 
 <BaseLayout
-  title="Georgia Demolition & Removal | Licensed Demo Contractors"
-  description="Licensed, insured demolition contractors serving 576 cities across Georgia since 2010. Residential, commercial & industrial demolition with free estimates."
+  title="Demolition Contractors in Georgia | Free Quotes | Call Now"
+  description="Demolition, site clearing, and excavation services across all 159 Georgia counties. Residential, commercial & site prep with free estimates."
+  rawTitle={true}
 >
   <script type="application/ld+json" set:html={JSON.stringify(homeBreadcrumbs)} />
   <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
@@ -83,19 +76,18 @@ const faqSchema = {
           From residential teardowns to commercial demolition, we provide safe, licensed, and efficient services across 576 cities across Georgia.
         </p>
         <div class="flex flex-wrap gap-4">
-          <a href="/contact/" class="text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all shadow-xl hover:-translate-y-1" style="background:#C41C1C; font-family:'Outfit',sans-serif">
-            Get a Free Estimate
+          <a href="#estimate-form" class="text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all shadow-xl hover:-translate-y-1" style="background:#C41C1C; font-family:'Outfit',sans-serif">
+            Get Your Range &amp; Permit Check
           </a>
-          <a href={`tel:${site.phoneRaw}`} class="border-2 border-white text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all flex items-center gap-3" style="font-family:'Outfit',sans-serif" onmouseover="this.style.color='#1A1A1A';this.style.background='white'" onmouseout="this.style.color='white';this.style.background='transparent'">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.13 11.8 19.79 19.79 0 0 1 1.06 3.18 2 2 0 0 1 3.03 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21 16.92z"/></svg>
-            {site.phone}
+          <a href="/costs/" class="border-2 border-white text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all flex items-center gap-3" style="font-family:'Outfit',sans-serif" onmouseover="this.style.color='#1A1A1A';this.style.background='white'" onmouseout="this.style.color='white';this.style.background='transparent'">
+            Open Cost Calculator
           </a>
         </div>
         <div class="flex flex-wrap gap-8 mt-12 pt-8" style="border-top:1px solid rgba(255,255,255,0.2)">
-          <div><div class="font-bold text-2xl" style="color:#F87171; font-family:'Outfit',sans-serif">500+</div><div class="text-sm mt-0.5" style="color:rgba(255,255,255,0.65); font-family:'Inter',sans-serif">Projects Done</div></div>
-          <div><div class="font-bold text-2xl" style="color:#F87171; font-family:'Outfit',sans-serif">576+</div><div class="text-sm mt-0.5" style="color:rgba(255,255,255,0.65); font-family:'Inter',sans-serif">GA Cities</div></div>
+          <div><div class="font-bold text-2xl" style="color:#F87171; font-family:'Outfit',sans-serif">159</div><div class="text-sm mt-0.5" style="color:rgba(255,255,255,0.65); font-family:'Inter',sans-serif">GA Counties</div></div>
+          <div><div class="font-bold text-2xl" style="color:#F87171; font-family:'Outfit',sans-serif">Owned</div><div class="text-sm mt-0.5" style="color:rgba(255,255,255,0.65); font-family:'Inter',sans-serif">Crews &amp; Iron</div></div>
           <div><div class="font-bold text-2xl" style="color:#F87171; font-family:'Outfit',sans-serif">24/7</div><div class="text-sm mt-0.5" style="color:rgba(255,255,255,0.65); font-family:'Inter',sans-serif">Emergency</div></div>
-          <div><div class="font-bold text-2xl" style="color:#F87171; font-family:'Outfit',sans-serif">100%</div><div class="text-sm mt-0.5" style="color:rgba(255,255,255,0.65); font-family:'Inter',sans-serif">Licensed</div></div>
+          <div><div class="font-bold text-2xl" style="color:#F87171; font-family:'Outfit',sans-serif">Written</div><div class="text-sm mt-0.5" style="color:rgba(255,255,255,0.65); font-family:'Inter',sans-serif">Scope &amp; Exclusions</div></div>
         </div>
       </div>
     </div>
@@ -123,7 +115,7 @@ const faqSchema = {
         </div>
         <div class="flex items-center gap-2">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F87171" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>
-          500+ Projects Completed
+          Clear Written Scope &amp; COI
         </div>
       </div>
     </div>
@@ -163,6 +155,28 @@ const faqSchema = {
               <span class="text-sm font-semibold flex items-center gap-1.5 font-heading" style="color:#C41C1C">
                 Learn more
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </span>
+            </div>
+          </a>
+        ))}
+      </div>
+
+      <!-- Direct Stand-Alone Sitework Links -->
+      <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+        {siteworkServices.map((sw) => (
+          <a href={siteworkHref(sw)} class="group flex flex-col sm:flex-row items-stretch rounded-xl overflow-hidden bg-neutral-50 border border-neutral-200 hover:border-primary-500 transition-all hover:-translate-y-0.5" style="box-shadow:0 2px 10px rgba(0,0,0,0.05)">
+            <div class="sm:w-44 shrink-0 overflow-hidden bg-neutral-900">
+              <img src={sw.heroImage.w640} alt={sw.heroImage.alt} width="640" height="357" loading="lazy" decoding="async" class="w-full h-40 sm:h-full object-cover transition-transform group-hover:scale-105" />
+            </div>
+            <div class="p-5 flex flex-col justify-between">
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wider font-heading mb-1" style="color:#C41C1C">Stand-Alone or Bundled</div>
+                <h3 class="font-semibold mb-1.5 font-heading text-neutral-900 group-hover:text-primary-700 transition-colors" style="font-size:1.1rem">{sw.heroHeading}</h3>
+                <p class="text-xs leading-relaxed mb-3 font-body" style="color:#6B7280">{sw.heroLead}</p>
+              </div>
+              <span class="text-xs font-semibold flex items-center gap-1.5 font-heading" style="color:#C41C1C">
+                Request {sw.label} Estimate
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
               </span>
             </div>
           </a>
@@ -231,7 +245,7 @@ const faqSchema = {
           {
             step: "02",
             title: "Permits & Utility Coordination",
-            desc: "We handle every permit, inspection, and utility disconnection required by your Georgia county. EPD asbestos notifications, building department filings — all done for you.",
+            desc: "We confirm your city or county demolition permit steps, Georgia 811 locate window, utility disconnect requirements, and Georgia EPD notification rules in writing before equipment arrives.",
             icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>'
           },
           {
@@ -240,7 +254,7 @@ const faqSchema = {
             desc: "Our licensed crews execute the demolition safely and efficiently. All debris is hauled to certified Georgia disposal facilities. Site is graded, backfilled, and left clean.",
             icon: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>'
           }
-        ].map((item, i) => (
+        ].map((item) => (
           <div class="relative bg-white rounded-2xl p-8 text-center" style="box-shadow:0 2px 20px rgba(0,0,0,0.08); z-index:1">
             <div class="w-16 h-16 rounded-full mx-auto mb-5 flex items-center justify-center" style="background:#FEF2F2">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#C41C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={item.icon}></svg>
@@ -310,6 +324,85 @@ const faqSchema = {
           View All Locations
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
         </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5B — GEORGIA COST ESTIMATOR & PERMIT HUB -->
+  <section class="py-16" style="background:#F5F3EF">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="bg-white rounded-2xl p-8 border border-neutral-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-primary-50 text-primary-700 font-heading mb-4">
+              Free Planning Tool
+            </span>
+            <h2 class="font-bold text-2xl text-neutral-900 mb-3 font-heading">
+              Georgia Demolition &amp; Sitework Cost Calculator
+            </h2>
+            <p class="text-sm text-neutral-600 leading-relaxed mb-5 font-body">
+              Preview realistic Georgia budget brackets by square footage or acreage before requesting a written quote — including home tear-downs, mobile homes, inground pools, concrete slabs, land clearing, and basement excavation.
+            </p>
+            <div class="flex flex-wrap gap-2 mb-6 text-xs font-body">
+              <a href="/costs/house-demolition-cost-georgia/" class="px-3 py-1.5 rounded-lg bg-neutral-100 hover:bg-primary-50 text-neutral-700 hover:text-primary-700 transition-colors">House Demolition Costs</a>
+              <a href="/costs/land-clearing-cost-georgia/" class="px-3 py-1.5 rounded-lg bg-neutral-100 hover:bg-primary-50 text-neutral-700 hover:text-primary-700 transition-colors">Land Clearing per Acre</a>
+              <a href="/costs/basement-excavation-cost-georgia/" class="px-3 py-1.5 rounded-lg bg-neutral-100 hover:bg-primary-50 text-neutral-700 hover:text-primary-700 transition-colors">Basement Excavation</a>
+            </div>
+          </div>
+          <a href="/costs/" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-heading font-bold text-sm transition-all">
+            Open Cost Calculator →
+          </a>
+        </div>
+
+        <div class="bg-white rounded-2xl p-8 border border-neutral-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-neutral-900 text-white font-heading mb-4">
+              State Compliance Hub
+            </span>
+            <h2 class="font-bold text-2xl text-neutral-900 mb-3 font-heading">
+              Georgia EPD, 811 &amp; Erosion Permit Guide
+            </h2>
+            <p class="text-sm text-neutral-600 leading-relaxed mb-5 font-body">
+              Verify lead times and statutory triggers before mobilization: Georgia EPD 10-working-day GEOS asbestos filings, Georgia 811 two-day locate windows, 25-ft/50-ft stream buffers, county septic decommissioning, and 11 coastal CRD counties.
+            </p>
+            <div class="flex flex-wrap gap-2 mb-6 text-xs font-body">
+              <a href="/permits/asbestos-neshap-georgia-epd/" class="px-3 py-1.5 rounded-lg bg-neutral-100 hover:bg-primary-50 text-neutral-700 hover:text-primary-700 transition-colors">EPD Asbestos &amp; GEOS</a>
+              <a href="/permits/georgia-811-utility-locate/" class="px-3 py-1.5 rounded-lg bg-neutral-100 hover:bg-primary-50 text-neutral-700 hover:text-primary-700 transition-colors">Georgia 811 Rules</a>
+              <a href="/credentials/" class="px-3 py-1.5 rounded-lg bg-neutral-100 hover:bg-primary-50 text-neutral-700 hover:text-primary-700 transition-colors">Credentials &amp; COI</a>
+              <a href="/disposal/" class="px-3 py-1.5 rounded-lg bg-neutral-100 hover:bg-primary-50 text-neutral-700 hover:text-primary-700 transition-colors">C&amp;D Disposal &amp; Recycling</a>
+            </div>
+          </div>
+          <a href="/permits/" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border-2 border-neutral-900 hover:bg-neutral-900 hover:text-white text-neutral-900 font-heading font-bold text-sm transition-all">
+            View Permit Checklists →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5C — TRANSPARENT SCOPE BOUNDARIES (NO SURPRISE EXTRAS) -->
+  <section id="estimate-form" class="py-12 bg-white border-b border-neutral-100">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="rounded-2xl bg-neutral-900 text-white p-8 md:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-primary-400 font-heading">Transparent Quote Standards</span>
+          <h2 class="font-bold text-2xl sm:text-3xl text-white font-heading">What Stays, What Goes &amp; What Is Excluded Upfront</h2>
+          <p class="text-sm text-neutral-300 leading-relaxed font-body">
+            Before mobilization, every written scope explicitly separates tear-down, foundation removal, backfill soil, and EPD-permitted C&amp;D disposal—and flags owner-side exclusions such as utility meter pulls, third-party asbestos abatement, or septic pump-outs early.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2 text-xs font-heading font-semibold">
+            <a href="/credentials/" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors">Verify Credentials &amp; COI →</a>
+            <a href="/disposal/" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors">See Disposal &amp; Recycling Rules →</a>
+          </div>
+        </div>
+        <div class="lg:col-span-5">
+          <ContactForm
+            title="Quick Range &amp; Permit Check"
+            subtitle="Tell us your city, structure or acreage, and timeline for a prompt written estimate."
+            compact={true}
+            isDark={false}
+          />
+        </div>
       </div>
     </div>
   </section>

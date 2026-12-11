@@ -1,0 +1,219 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import CTASection from '../../components/CTASection.astro';
+import ContactForm from '../../components/ContactForm.astro';
+import FAQAccordion from '../../components/FAQAccordion.tsx';
+import { permitTopics } from '../../data/permits';
+import { site } from '../../data/site';
+
+const breadcrumbs = [{ name: 'Georgia Permits', url: '/permits/' }];
+
+const permitFaqs = [
+  {
+    question: 'Do I need a permit before tearing down a house or clearing land in Georgia?',
+    answer:
+      'Most incorporated Georgia cities and counties require a municipal demolition or building permit prior to structural demolition, along with Georgia 811 locates before excavation. Larger sites, commercial structures, waterways, and septic decommissioning trigger state-level EPD, GSWCC, DPH, or coastal CRD oversight.',
+  },
+  {
+    question: 'How early should compliance steps start before equipment arrives?',
+    answer:
+      'Allow at least two full business days for standard Georgia 811 utility marks, ten working days whenever Georgia EPD Asbestos NESHAP GEOS notification applies, and one to three weeks when municipal permits or county septic/coastal reviews are involved.',
+  },
+  {
+    question: 'Does Georgia Demolition & Removal file state GEOS notices for customers?',
+    answer:
+      'We coordinate closely with property owners, environmental inspectors, and municipal building offices during pre-project scoping. Exact permit filing and utility disconnection responsibilities are confirmed clearly in writing prior to scheduling mobilization.',
+  },
+];
+
+const hubSchema = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      name: 'Georgia Demolition & Land Clearing Permits Guide',
+      description:
+        'Navigate Georgia EPD 10-day asbestos GEOS notices, Georgia 811 utility locates, 1-acre erosion rules, stream buffers, DPH septic rules, and coastal CRD counties.',
+      url: `${site.url}/permits/`,
+      publisher: { '@id': `${site.url}/#organization` },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: permitFaqs.map((f) => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: { '@type': 'Answer', text: f.answer },
+      })),
+    },
+  ],
+});
+---
+
+<BaseLayout
+  title="Georgia Demolition & Clearing Permits | EPD & 811"
+  rawTitle={true}
+  description="Clear guide to Georgia demolition and clearing compliance: Georgia EPD 10-day asbestos GEOS filing, Georgia 811 GUFPA locates, erosion rules, and septic/coastal prep."
+  breadcrumbs={breadcrumbs}
+  schemaOverride={hubSchema}
+>
+  <Header slot="header" />
+
+  <!-- Hero -->
+  <section class="relative bg-neutral-900 text-white pt-28 pb-16 overflow-hidden">
+    <div
+      class="absolute inset-0 bg-cover bg-center opacity-20"
+      style="background-image:url('/images/services/commercial-demolition-work.webp')"
+    ></div>
+    <div class="relative z-10 max-w-7xl mx-auto px-6">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-neutral-300 mb-5 font-body">
+        <a href="/" class="hover:text-white transition-colors">Home</a>
+        <span>/</span>
+        <span class="text-white font-semibold">Georgia Permits &amp; Compliance</span>
+      </nav>
+      <div class="max-w-3xl">
+        <span class="inline-block px-3 py-1 rounded-full bg-primary-600/20 border border-primary-500/40 text-primary-300 text-xs font-semibold uppercase tracking-wider mb-4 font-heading">
+          Georgia Regulatory &amp; Compliance Hub
+        </span>
+        <h1 class="font-heading font-extrabold text-3xl sm:text-5xl text-white leading-tight mb-4">
+          Georgia Demolition &amp; Land Clearing Permits Guide
+        </h1>
+        <p class="text-base sm:text-lg text-neutral-200 font-body leading-relaxed mb-7">
+          Understand Georgia EPD asbestos filings, Georgia 811 dig tickets, erosion and stream
+          buffer thresholds, county septic decommissioning, and coastal zone checkpoints before you
+          schedule heavy equipment.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a
+            href="#permit-topics"
+            class="px-6 py-3.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-heading font-bold text-sm transition-all shadow-lg"
+          >
+            Explore Georgia Rules ↓
+          </a>
+          <a
+            href="/costs/"
+            class="px-6 py-3.5 rounded-xl border border-white/25 hover:bg-white/10 text-white font-heading font-semibold text-sm transition-colors"
+          >
+            Estimate Project Costs →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <section class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-6 space-y-14">
+      <!-- AI-citable Direct Answer Box -->
+      <div class="bg-primary-50/70 border border-primary-100 rounded-2xl p-6 sm:p-8 max-w-4xl">
+        <h2 class="font-heading font-bold text-xl text-neutral-900 mb-3">
+          What Permits Are Needed for Demolition &amp; Site Clearing in Georgia?
+        </h2>
+        <p class="text-sm sm:text-base text-neutral-700 leading-relaxed font-body">
+          Georgia demolition and clearing oversight runs across four regulatory layers rather than
+          a single statewide form. First, nearly every mechanized dig, stump removal, or tear-down
+          requires a Georgia 811 locate ticket at least two full business days ahead of work under
+          O.C.G.A. § 25-9, plus direct utility disconnections from power, gas, and water providers.
+          Second, commercial and multi-unit structures require a certified asbestos inspection and a
+          10-working-day GEOS filing with the Georgia Environmental Protection Division (EPD).
+          Third, clearing one acre or more—or disturbing ground within 200 feet of state waters—triggers
+          NPDES erosion permitting and 25-ft to 50-ft vegetative stream buffers. Finally, local
+          city/county building permits, Georgia DPH septic decommissioning, and Coastal Resources
+          Division (CRD) reviews apply based on county jurisdiction.
+        </p>
+      </div>
+
+      <!-- 4 Core Topic Cards -->
+      <div id="permit-topics">
+        <h2 class="font-heading font-bold text-2xl sm:text-3xl text-neutral-900 mb-2">
+          Core Georgia Regulatory Guides
+        </h2>
+        <p class="text-neutral-600 font-body mb-8 max-w-2xl">
+          Review exact lead times, statutory thresholds, and project checklists for each compliance
+          step across Georgia.
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {permitTopics.map((topic) => (
+            <a
+              href={`/permits/${topic.slug}/`}
+              class="group rounded-2xl border border-neutral-200 bg-white p-6 hover:border-primary-500 hover:shadow-xl transition-all flex flex-col justify-between"
+            >
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <span class="text-xs font-bold px-3 py-1 rounded-full bg-primary-50 text-primary-700 font-heading">
+                    {topic.shortLabel}
+                  </span>
+                  <span class="text-xs text-neutral-500 font-body">{topic.leadTime}</span>
+                </div>
+                <h3 class="font-heading font-bold text-xl text-neutral-900 group-hover:text-primary-600 transition-colors mb-2">
+                  {topic.title}
+                </h3>
+                <p class="text-xs font-semibold text-neutral-500 mb-3 font-body">{topic.primaryStatute}</p>
+                <p class="text-sm text-neutral-600 font-body leading-relaxed">
+                  {topic.heroSubheading}
+                </p>
+              </div>
+              <div class="mt-5 pt-4 border-t border-neutral-100 flex items-center justify-between text-xs font-semibold text-primary-600 font-heading">
+                <span>Read compliance checklist</span>
+                <span>→</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <!-- Compliance Sequence Timeline -->
+      <div class="bg-neutral-900 text-white rounded-2xl p-6 sm:p-10">
+        <h2 class="font-heading font-bold text-2xl text-white mb-6">
+          Recommended Pre-Demolition Compliance Sequence
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {[
+            { step: 'Step 1', title: 'Asbestos Survey & GEOS', detail: 'Order certified inspection; file 10-working-day GEOS notice if regulated commercial or multi-building scope.' },
+            { step: 'Step 2', title: 'Utility Disconnects', detail: 'Request electric, natural gas/propane, and municipal water meter disconnects with written confirmation.' },
+            { step: 'Step 3', title: 'Local & Septic Sign-Off', detail: 'Verify city/county demolition permit, tree-save flags, silt fence rules, and DPH septic pump/crush steps.' },
+            { step: 'Step 4', title: 'Georgia 811 Locate', detail: 'White-line dig boundaries and submit Georgia 811 ticket at least 2 full business days before arrival.' },
+          ].map((item) => (
+            <div class="bg-white/5 border border-white/10 rounded-xl p-5">
+              <span class="text-xs font-bold uppercase tracking-wider text-primary-400 font-heading">
+                {item.step}
+              </span>
+              <h3 class="font-heading font-bold text-base text-white mt-1 mb-2">{item.title}</h3>
+              <p class="text-xs text-neutral-300 leading-relaxed font-body">{item.detail}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- FAQs -->
+      <div class="max-w-4xl">
+        <h2 class="font-heading font-bold text-2xl text-neutral-900 mb-6">
+          Georgia Demolition Permit FAQs
+        </h2>
+        <FAQAccordion faqs={permitFaqs} client:load />
+      </div>
+    </div>
+  </section>
+
+  <!-- Request Walkthrough -->
+  <section class="py-16 bg-neutral-50 border-t border-neutral-200">
+    <div class="max-w-3xl mx-auto px-6">
+      <div class="text-center mb-8">
+        <h2 class="font-heading font-bold text-2xl sm:text-3xl text-neutral-900 mb-2">
+          Questions About Your Specific Georgia County?
+        </h2>
+        <p class="text-neutral-600 font-body">
+          Request an on-site estimate and clarify permit, utility, and access steps early.
+        </p>
+      </div>
+      <ContactForm
+        title="Schedule a Georgia Site Walkthrough"
+        subtitle="Serving all 159 Georgia counties. Tell us your city, parcel size, and target timeline."
+      />
+    </div>
+  </section>
+
+  <CTASection />
+  <Footer slot="footer" />
+</BaseLayout>

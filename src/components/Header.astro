@@ -3,33 +3,6 @@ import { site } from '../data/site';
 import { mainServices } from '../data/services';
 ---
 
-{site.gtmId && (
-  <Fragment>
-    <script is:inline define:vars={{ gtmId: site.gtmId }}>
-      (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-      new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-      j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-      'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-      })(window,document,'script','dataLayer',gtmId);
-    </script>
-    <noscript>
-      <iframe src={`https://www.googletagmanager.com/ns.html?id=${site.gtmId}`} height="0" width="0" style="display:none;visibility:hidden"></iframe>
-    </noscript>
-  </Fragment>
-)}
-
-{site.ga4Id && (
-  <Fragment>
-    <script is:inline src={`https://www.googletagmanager.com/gtag/js?id=${site.ga4Id}`} async></script>
-    <script is:inline define:vars={{ ga4Id: site.ga4Id }}>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', ga4Id);
-    </script>
-  </Fragment>
-)}
-
 <header id="site-header" class="fixed top-0 left-0 w-full z-50 transition-all duration-300 bg-transparent text-white" style="height:72px">
   <div class="max-w-7xl mx-auto px-6 h-full flex items-center justify-between">
     <!-- Logo -->
@@ -45,14 +18,34 @@ import { mainServices } from '../data/services';
           Services
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-hover:rotate-180 transition-transform duration-200"><path d="m6 9 6 6 6-6"/></svg>
         </a>
-        <div class="absolute top-full -left-4 bg-white shadow-xl rounded-xl opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all duration-200 border border-neutral-100 mt-1 overflow-hidden" style="width:260px">
+        <div class="absolute top-full -left-4 bg-white shadow-xl rounded-xl opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:pointer-events-auto transition-all duration-200 border border-neutral-100 mt-1" style="width:270px">
           {mainServices.map(s => (
-            <a href={`/services/${s.slug}/`} class="flex items-center gap-3 px-5 py-3 text-sm text-neutral-700 hover:bg-primary-50 hover:text-primary-700 transition-colors border-b border-neutral-50 last:border-0 font-body">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#C41C1C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="m9 18 6-6-6-6"/></svg>
-              {s.name}
-            </a>
+            <div class="relative group/cat border-b border-neutral-50 last:border-0">
+              <a href={`/services/${s.slug}/`} class="flex items-center justify-between gap-2 px-5 py-3 text-sm text-neutral-700 hover:bg-primary-50 hover:text-primary-700 transition-colors font-body">
+                <span class="flex items-center gap-2.5">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#C41C1C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="m9 18 6-6-6-6"/></svg>
+                  {s.name}
+                </span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-neutral-400 shrink-0"><path d="m9 18 6-6-6-6"/></svg>
+              </a>
+              <div class={`hidden group-hover/cat:block group-focus-within/cat:block absolute left-full top-0 pl-1.5 z-50 ${s.subServices.length > 5 ? 'w-[460px]' : 'w-[260px]'}`}>
+                <div class="bg-white shadow-xl rounded-xl border border-neutral-100 p-3">
+                  <div class="px-2 pb-2 mb-2 border-b border-neutral-100 flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-neutral-500 font-heading">{s.name}</span>
+                    <a href={`/services/${s.slug}/`} class="text-xs font-semibold text-primary-600 hover:text-primary-700 font-heading shrink-0">View category →</a>
+                  </div>
+                  <div class={`grid gap-1 ${s.subServices.length > 5 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                    {s.subServices.map(sub => (
+                      <a href={`/services/${s.slug}/${sub.slug}/`} class="px-2.5 py-1.5 rounded-lg text-xs text-neutral-700 hover:bg-primary-50 hover:text-primary-700 transition-colors font-body leading-snug">
+                        {sub.name}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
           ))}
-          <div class="px-5 py-3 bg-neutral-50">
+          <div class="px-5 py-3 bg-neutral-50 rounded-b-xl">
             <a href="/services/" class="text-xs text-primary-600 font-semibold hover:text-primary-700 flex items-center gap-1 font-heading">
               View all services
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
@@ -61,6 +54,9 @@ import { mainServices } from '../data/services';
         </div>
       </div>
       <a href="/locations/" class="font-semibold text-sm hover:text-primary-400 transition-colors font-heading">Service areas</a>
+      <a href="/costs/" class="font-semibold text-sm hover:text-primary-400 transition-colors font-heading">Costs</a>
+      <a href="/permits/" class="font-semibold text-sm hover:text-primary-400 transition-colors font-heading">Permits</a>
+      <a href="/credentials/" class="font-semibold text-sm hover:text-primary-400 transition-colors font-heading">Credentials</a>
       <a href="/about/" class="font-semibold text-sm hover:text-primary-400 transition-colors font-heading">About us</a>
       <a href="/faqs/" class="font-semibold text-sm hover:text-primary-400 transition-colors font-heading">FAQs</a>
       <a href="/contact/" class="font-semibold text-sm hover:text-primary-400 transition-colors font-heading">Contact</a>
@@ -95,12 +91,31 @@ import { mainServices } from '../data/services';
   <div class="px-6 py-8 flex flex-col gap-0.5">
     <a href="/services/" class="py-3.5 px-4 text-base font-semibold border-b border-neutral-100 hover:text-primary-600 transition-colors font-heading">Services</a>
     {mainServices.map(s => (
-      <a href={`/services/${s.slug}/`} class="py-2.5 px-8 text-sm text-neutral-600 hover:text-primary-600 transition-colors border-b border-neutral-50 flex items-center gap-2 font-body">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#C41C1C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        {s.name}
-      </a>
+      <details class="border-b border-neutral-50 group/mob">
+        <summary class="py-2.5 px-6 text-sm text-neutral-700 hover:text-primary-600 transition-colors flex items-center justify-between gap-2 cursor-pointer list-none font-body">
+          <span class="flex items-center gap-2 font-medium">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#C41C1C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            {s.name}
+          </span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-neutral-400 transition-transform group-open/mob:rotate-180 shrink-0"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="pb-3 pl-10 pr-4 grid grid-cols-1 sm:grid-cols-2 gap-1">
+          <a href={`/services/${s.slug}/`} class="sm:col-span-2 py-1.5 text-xs font-semibold text-primary-600 hover:text-primary-700 font-heading">
+            All {s.name} →
+          </a>
+          {s.subServices.map(sub => (
+            <a href={`/services/${s.slug}/${sub.slug}/`} class="py-1.5 text-xs text-neutral-600 hover:text-primary-600 transition-colors font-body">
+              {sub.name}
+            </a>
+          ))}
+        </div>
+      </details>
     ))}
     <a href="/locations/" class="py-3.5 px-4 text-base font-semibold border-b border-neutral-100 hover:text-primary-600 transition-colors font-heading">Service areas</a>
+    <a href="/costs/" class="py-3.5 px-4 text-base font-semibold border-b border-neutral-100 hover:text-primary-600 transition-colors font-heading">Cost calculator</a>
+    <a href="/permits/" class="py-3.5 px-4 text-base font-semibold border-b border-neutral-100 hover:text-primary-600 transition-colors font-heading">Georgia permits</a>
+    <a href="/credentials/" class="py-3.5 px-4 text-base font-semibold border-b border-neutral-100 hover:text-primary-600 transition-colors font-heading">Credentials &amp; COI</a>
+    <a href="/disposal/" class="py-3.5 px-4 text-base font-semibold border-b border-neutral-100 hover:text-primary-600 transition-colors font-heading">Disposal &amp; recycling</a>
     <a href="/about/" class="py-3.5 px-4 text-base font-semibold border-b border-neutral-100 hover:text-primary-600 transition-colors font-heading">About us</a>
     <a href="/faqs/" class="py-3.5 px-4 text-base font-semibold border-b border-neutral-100 hover:text-primary-600 transition-colors font-heading">FAQs</a>
     <a href="/contact/" class="py-3.5 px-4 text-base font-semibold border-b border-neutral-100 hover:text-primary-600 transition-colors font-heading">Contact</a>
@@ -128,7 +143,7 @@ import { mainServices } from '../data/services';
   const logo = document.getElementById('header-logo') as HTMLImageElement;
 
   // Scroll behavior with logo swap
-  window.addEventListener('scroll', () => {
+  const syncHeaderScroll = () => {
     if (window.scrollY > 50) {
       header.classList.remove('bg-transparent', 'text-white');
       header.classList.add('bg-white', 'text-neutral-900', 'shadow-md');
@@ -140,7 +155,9 @@ import { mainServices } from '../data/services';
         if (logo) logo.src = '/images/logo.webp';
       }
     }
-  });
+  };
+  window.addEventListener('scroll', syncHeaderScroll, { passive: true });
+  syncHeaderScroll();
 
   // Mobile menu toggle
   mobileToggle?.addEventListener('click', () => {

@@ -8,14 +8,10 @@ https://www.georgiademolitionandremoval.com/* https://georgiademolitionandremova
 /contact /contact/ 301
 /faqs /faqs/ 301
 
-# Sub-service pages → parent category (MUST be before the old :city rule below)
-/services/residential-demolition/:subservice/  /services/residential-demolition/  301
-/services/commercial-demolition/:subservice/   /services/commercial-demolition/   301
-/services/industrial-demolition/:subservice/   /services/industrial-demolition/   301
-/services/post-demolition/:subservice/         /services/post-demolition/         301
-/services/core-demolition/:subservice/         /services/core-demolition/         301
-/services/specialized-demolition/:subservice/  /services/specialized-demolition/  301
-/services/ancillary-demolition/:subservice/    /services/ancillary-demolition/    301
+# Retired legacy category & out-of-state redirects
+/services/commercial-demolition/:subservice/   /services/core-demolition/         301
+/services/industrial-demolition/:subservice/   /services/core-demolition/         301
+/north-carolina/pool-removal/                  /services/residential-demolition/pool-removal/  301
 
 # Wrong location/service-as-city pattern → locations index
 /locations/residential-demolition/*   /locations/  301
@@ -30,5 +26,37 @@ https://www.georgiademolitionandremoval.com/* https://georgiademolitionandremova
 /locations/specialized-demolition/*   /locations/  301
 /locations/ancillary-demolition/*     /locations/  301
 
-# Old service+city combo URLs → new location-first URLs (keep last)
+# Old service+city combo URLs → new location-first URLs
 /services/:category/:city  /locations/:city/:category/  301
+
+# Wave 1 pruned zero-click micro-matrix subservices (30 GSC impression-bearing URLs -> parent category)
+/locations/americus/residential-demolition/concrete-steps-removal/       /locations/americus/residential-demolition/       301
+/locations/cartersville/residential-demolition/concrete-steps-removal/   /locations/cartersville/residential-demolition/   301
+/locations/cartersville/specialized-demolition/underwater-demolition/    /locations/cartersville/specialized-demolition/   301
+/locations/clarkston/residential-demolition/basement-removal/            /locations/clarkston/residential-demolition/      301
+/locations/college-park/residential-demolition/driveway-removal/         /locations/college-park/residential-demolition/   301
+/locations/cordele/residential-demolition/concrete-steps-removal/        /locations/cordele/residential-demolition/        301
+/locations/cumming/specialized-demolition/underwater-demolition/         /locations/cumming/specialized-demolition/        301
+/locations/douglasville/specialized-demolition/underwater-demolition/    /locations/douglasville/specialized-demolition/   301
+/locations/dublin/residential-demolition/concrete-steps-removal/         /locations/dublin/residential-demolition/         301
+/locations/east-point/residential-demolition/concrete-steps-removal/     /locations/east-point/residential-demolition/     301
+/locations/evans/residential-demolition/driveway-removal/                /locations/evans/residential-demolition/          301
+/locations/fayetteville/residential-demolition/driveway-removal/         /locations/fayetteville/residential-demolition/   301
+/locations/fort-oglethorpe/specialized-demolition/underwater-demolition/ /locations/fort-oglethorpe/specialized-demolition/ 301
+/locations/gainesville/residential-demolition/concrete-steps-removal/    /locations/gainesville/residential-demolition/    301
+/locations/kennesaw/residential-demolition/driveway-removal/             /locations/kennesaw/residential-demolition/       301
+/locations/mcdonough/residential-demolition/patio-removal/               /locations/mcdonough/residential-demolition/      301
+/locations/mcdonough/specialized-demolition/underwater-demolition/       /locations/mcdonough/specialized-demolition/      301
+/locations/moultrie/specialized-demolition/underwater-demolition/        /locations/moultrie/specialized-demolition/       301
+/locations/mountain-park-cdp/residential-demolition/driveway-removal/    /locations/mountain-park-cdp/residential-demolition/ 301
+/locations/norcross/residential-demolition/basement-removal/             /locations/norcross/residential-demolition/       301
+/locations/norcross/residential-demolition/driveway-removal/             /locations/norcross/residential-demolition/       301
+/locations/norcross/specialized-demolition/underwater-demolition/        /locations/norcross/specialized-demolition/      301
+/locations/port-wentworth/residential-demolition/patio-removal/          /locations/port-wentworth/residential-demolition/ 301
+/locations/redan/residential-demolition/concrete-steps-removal/          /locations/redan/residential-demolition/          301
+/locations/richmond-hill/residential-demolition/basement-removal/        /locations/richmond-hill/residential-demolition/  301
+/locations/richmond-hill/residential-demolition/concrete-steps-removal/  /locations/richmond-hill/residential-demolition/  301
+/locations/rincon/residential-demolition/basement-removal/               /locations/rincon/residential-demolition/         301
+/locations/snellville/residential-demolition/basement-removal/           /locations/snellville/residential-demolition/     301
+/locations/sugar-hill/residential-demolition/basement-removal/           /locations/sugar-hill/residential-demolition/     301
+/locations/waycross/residential-demolition/concrete-steps-removal/       /locations/waycross/residential-demolition/       301

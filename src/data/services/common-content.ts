@@ -89,15 +89,15 @@ const STANDARD_RISKS: string[] = [
 const STANDARD_WHY: WhyChoose[] = [
   {
     title: 'Licensed & Insured',
-    desc: 'Fully licensed Georgia demolition contractors with general liability, pollution liability, and workers compensation on every job.',
+    desc: 'Georgia demolition crews operating with commercial general liability and workers compensation coverage on every job.',
   },
   {
     title: 'Free On-Site Estimates',
     desc: 'Detailed written estimates across 576 cities across Georgia — no obligation, usually within 24 hours.',
   },
   {
-    title: 'Permit Handling',
-    desc: 'We manage the entire permit process, utility disconnections, and county inspections so your project stays on schedule.',
+    title: 'Permit & Utility Coordination',
+    desc: 'We confirm municipal demolition permit steps, Georgia 811 locates, and utility disconnect checklists upfront so schedules stay clear.',
   },
   {
     title: 'Eco-Conscious',

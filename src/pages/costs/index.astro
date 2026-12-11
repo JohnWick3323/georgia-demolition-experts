@@ -1,0 +1,207 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import CTASection from '../../components/CTASection.astro';
+import ContactForm from '../../components/ContactForm.astro';
+import CostCalculator from '../../components/CostCalculator';
+import FAQAccordion from '../../components/FAQAccordion.tsx';
+import { costGuides } from '../../data/costs';
+import { site } from '../../data/site';
+
+const breadcrumbs = [{ name: 'Cost Guide', url: '/costs/' }];
+
+const hubFaqs = [
+  {
+    question: 'How accurate is an online Georgia demolition cost calculator?',
+    answer:
+      'Online calculators give realistic planning brackets using square footage, acreage, and structure type. Because utility shutoffs, hidden concrete thicknesses, Georgia red-clay slope access, and third-party asbestos surveys vary per parcel, exact firm quotes are always confirmed after a walkthrough.',
+  },
+  {
+    question: 'What is typically included in a written demolition quote?',
+    answer:
+      'Most written estimates cover equipment mobilization, structural tear-down or earthwork, debris loading and C&D landfill tipping fees, agreed concrete/foundation removal, and rough grading of the disturbed footprint.',
+  },
+  {
+    question: 'Are permits, utility disconnects, or asbestos surveys included automatically?',
+    answer:
+      'Because property owners coordinate electrical/gas meter pulls and environmental testing ahead of work, estimates clearly separate contractor demolition labor from utility, EPD GEOS, or municipal permit allowances.',
+  },
+];
+
+const hubSchema = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      name: 'Georgia Demolition & Land Clearing Cost Calculator (2026)',
+      description:
+        'Estimate Georgia demolition, land clearing, pool removal, and basement excavation budgets with interactive cost benchmarks and written quote checklists.',
+      url: `${site.url}/costs/`,
+      publisher: { '@id': `${site.url}/#organization` },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: hubFaqs.map((f) => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: { '@type': 'Answer', text: f.answer },
+      })),
+    },
+  ],
+});
+---
+
+<BaseLayout
+  title="Georgia Demolition Cost Calculator & 2026 Price Guide"
+  rawTitle={true}
+  description="Estimate house demolition, land clearing, pool removal, mobile home, and basement excavation costs in Georgia. Compare drivers and request a free site quote."
+  breadcrumbs={breadcrumbs}
+  schemaOverride={hubSchema}
+>
+  <Header slot="header" />
+
+  <!-- Hero -->
+  <section class="relative bg-neutral-900 text-white pt-28 pb-16 overflow-hidden">
+    <div
+      class="absolute inset-0 bg-cover bg-center opacity-25"
+      style="background-image:url('/images/services/excavator-demolition.webp')"
+    ></div>
+    <div class="relative z-10 max-w-7xl mx-auto px-6">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-neutral-300 mb-5 font-body">
+        <a href="/" class="hover:text-white transition-colors">Home</a>
+        <span>/</span>
+        <span class="text-white font-semibold">Cost Calculator &amp; Guides</span>
+      </nav>
+      <div class="max-w-3xl">
+        <span class="inline-block px-3 py-1 rounded-full bg-primary-600/20 border border-primary-500/40 text-primary-300 text-xs font-semibold uppercase tracking-wider mb-4 font-heading">
+          Transparent Georgia Pricing Benchmarks
+        </span>
+        <h1 class="font-heading font-extrabold text-3xl sm:text-5xl text-white leading-tight mb-4">
+          Georgia Demolition &amp; Sitework Cost Calculator
+        </h1>
+        <p class="text-base sm:text-lg text-neutral-200 font-body leading-relaxed mb-7">
+          Compare typical Georgia budget ranges for home tear-downs, mobile homes, inground pools,
+          concrete driveways, land clearing, and basement excavation before booking your site walk.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a
+            href="#calculator-tool"
+            class="px-6 py-3.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-heading font-bold text-sm transition-all shadow-lg"
+          >
+            Launch Cost Estimator ↓
+          </a>
+          <a
+            href="/permits/"
+            class="px-6 py-3.5 rounded-xl border border-white/25 hover:bg-white/10 text-white font-heading font-semibold text-sm transition-colors"
+          >
+            Georgia Permit Rules →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Calculator Section -->
+  <section id="calculator-tool" class="py-14 bg-neutral-50 border-b border-neutral-200">
+    <div class="max-w-6xl mx-auto px-6">
+      <CostCalculator
+        client:load
+        phoneDisplay={site.phone}
+        phoneHref={`tel:${site.phoneRaw}`}
+        quoteTargetId="calculator-quote-form"
+      />
+    </div>
+  </section>
+
+  <!-- Direct GEO Quick-Answer + Service Guides Grid -->
+  <section class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-6 space-y-14">
+      <!-- AI-citable Direct Answer Box -->
+      <div class="bg-primary-50/70 border border-primary-100 rounded-2xl p-6 sm:p-8 max-w-4xl">
+        <h2 class="font-heading font-bold text-xl text-neutral-900 mb-3">
+          How Much Does Demolition Cost in Georgia?
+        </h2>
+        <p class="text-sm sm:text-base text-neutral-700 leading-relaxed font-body">
+          Standard Georgia demolition and sitework projects fall within distinct market ranges based
+          on debris weight, soil handling, and municipal requirements. Single-family house
+          demolition commonly runs $8,500 to $26,000+ depending on square footage and whether a
+          concrete slab or full basement must be excavated. Single-wide mobile home removals average
+          $3,800 to $6,800, while double-wide units range from $6,500 to $11,500+. Concrete driveway
+          tear-outs fall near $3.20 to $7.50 per square foot, inground pool removal spans $5,500 to
+          $18,000+, and acre land clearing averages $2,500 to $9,500 per acre depending on tree
+          density and stump grubbing. Written quotes follow utility checks, asbestos rules under
+          Georgia EPD, and an on-site walkthrough.
+        </p>
+      </div>
+
+      <!-- Individual Cost Guides Cards -->
+      <div>
+        <div class="mb-8">
+          <h2 class="font-heading font-bold text-2xl sm:text-3xl text-neutral-900 mb-2">
+            Detailed Georgia Cost Breakdowns by Project Type
+          </h2>
+          <p class="text-neutral-600 font-body max-w-2xl">
+            Open any specific project guide below for line-item cost drivers, regional Georgia clay
+            and coastal notes, and quote checklists.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {costGuides.map((guide) => (
+            <a
+              href={`/costs/${guide.slug}/`}
+              class="group bg-white rounded-2xl p-6 border border-neutral-200 hover:border-primary-500 hover:shadow-xl transition-all flex flex-col justify-between"
+            >
+              <div>
+                <span class="inline-block text-xs font-bold text-primary-700 bg-primary-50 px-3 py-1 rounded-full mb-3 font-heading">
+                  {guide.benchmarkRange}
+                </span>
+                <h3 class="font-heading font-bold text-lg text-neutral-900 group-hover:text-primary-600 transition-colors mb-2">
+                  {guide.title}
+                </h3>
+                <p class="text-xs text-neutral-500 font-body mb-3">{guide.unitLabel}</p>
+                <p class="text-sm text-neutral-600 font-body line-clamp-3 leading-relaxed">
+                  {guide.heroSubheading}
+                </p>
+              </div>
+              <div class="pt-5 mt-5 border-t border-neutral-100 flex items-center justify-between text-xs font-semibold text-primary-600 font-heading">
+                <span>View pricing guide</span>
+                <span>→</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <!-- FAQs -->
+      <div class="max-w-4xl">
+        <h2 class="font-heading font-bold text-2xl text-neutral-900 mb-6">
+          Demolition Estimate &amp; Pricing FAQs
+        </h2>
+        <FAQAccordion faqs={hubFaqs} client:load />
+      </div>
+    </div>
+  </section>
+
+  <!-- Written Quote Capture Form -->
+  <section id="calculator-quote-form" class="py-16 bg-neutral-50 border-t border-neutral-200">
+    <div class="max-w-3xl mx-auto px-6">
+      <div class="text-center mb-8">
+        <h2 class="font-heading font-bold text-2xl sm:text-3xl text-neutral-900 mb-2">
+          Turn Your Estimate Into an On-Site Written Quote
+        </h2>
+        <p class="text-neutral-600 font-body">
+          Share your Georgia city or county, structure size, and timeline for firm pricing.
+        </p>
+      </div>
+      <ContactForm
+        title="Request Exact Written Estimate"
+        subtitle="Serving all 159 Georgia counties. Tell us about your lot and timeline."
+      />
+    </div>
+  </section>
+
+  <CTASection />
+  <Footer slot="footer" />
+</BaseLayout>

@@ -6,17 +6,17 @@ import { locations } from '../data/locations';
 const topCities = locations.slice(0, 10);
 ---
 
-<footer style="background:#1A0505; color:white; padding-top:4rem; padding-bottom:2rem">
+<footer class="pt-16 pb-24 lg:pb-8" style="background:#1A0505; color:white;">
   <div class="max-w-7xl mx-auto px-6">
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12" style="border-bottom:1px solid rgba(255,255,255,0.1)">
 
       <!-- Column 1: Brand -->
       <div class="space-y-5">
         <a href="/" class="inline-block transition-transform hover:scale-105">
-          <img src="/images/logo.webp" alt={site.name} class="h-10 w-auto" />
+          <img src="/images/logo.webp" alt={site.name} class="h-10 w-auto" width="582" height="184" loading="lazy" decoding="async" />
         </a>
         <p class="text-sm leading-relaxed" style="color:rgba(255,255,255,0.55); font-family:'Inter',sans-serif">
-          Georgia's most trusted demolition and removal specialists. Licensed, insured, and serving all 159 Georgia counties statewide. Free on-site estimates.
+          Demolition and removal services across Georgia. Our crews and owned equipment support residential and commercial projects. Request a free estimate.
         </p>
         <div class="space-y-2.5">
           <a href={`tel:${site.phoneRaw}`} class="flex items-center gap-2 text-sm transition-colors" style="color:rgba(255,255,255,0.6); font-family:'Inter',sans-serif" onmouseover="this.style.color='#FCA5A5'" onmouseout="this.style.color='rgba(255,255,255,0.6)'">
@@ -29,7 +29,7 @@ const topCities = locations.slice(0, 10);
           </a>
           <div class="flex items-center gap-2 text-sm" style="color:rgba(255,255,255,0.5); font-family:'Inter',sans-serif">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-            {site.address.city}, {site.address.state} — Statewide
+            GA — Statewide
           </div>
         </div>
 
@@ -78,6 +78,10 @@ const topCities = locations.slice(0, 10);
         <h3 class="font-semibold text-sm mb-5 uppercase tracking-wider" style="font-family:'Outfit',sans-serif; color:#EF4444">Quick Links</h3>
         <ul class="space-y-2.5 mb-8">
           {[
+            { href: '/costs/', label: 'Cost Calculator & Guides' },
+            { href: '/permits/', label: 'Georgia Permits Guide' },
+            { href: '/credentials/', label: 'Credentials & COI' },
+            { href: '/disposal/', label: 'Disposal & Recycling' },
             { href: '/about/', label: 'About Us' },
             { href: '/contact/', label: 'Contact' },
             { href: '/faqs/', label: 'FAQs' },

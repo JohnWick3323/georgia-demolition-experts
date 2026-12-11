@@ -5,9 +5,9 @@ import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
 ---
 
-<BaseLayout title="404 - Page Not Found | Georgia Demolition & Removal" description="The page you're looking for could not be found. Return to the home page or contact Georgia Demolition & Removal for help.">
+<BaseLayout title="404 - Page Not Found | Georgia Demolition & Removal" description="The page you're looking for could not be found. Return to the home page or contact Georgia Demolition & Removal for help." rawTitle={true} noindex={true}>
   <Header slot="header" />
-  <main class="min-h-[70vh] flex items-center justify-center pt-32 pb-20 bg-neutral-900 text-white relative overflow-hidden">
+  <section class="min-h-[70vh] flex items-center justify-center pt-32 pb-20 bg-neutral-900 text-white relative overflow-hidden">
     <div class="container mx-auto px-4 relative z-10 text-center">
       <div class="max-w-2xl mx-auto">
         <span class="text-primary-500 font-black text-9xl leading-none mb-8 block select-none opacity-20">404</span>
@@ -42,6 +42,6 @@ import { site } from '../data/site';
         </div>
       </div>
     </div>
-  </main>
+  </section>
   <Footer slot="footer" />
 </BaseLayout>

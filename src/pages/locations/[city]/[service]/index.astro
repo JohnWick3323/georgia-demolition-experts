@@ -4,7 +4,7 @@ import Header from '../../../../components/Header.astro';
 import Footer from '../../../../components/Footer.astro';
 import CTASection from '../../../../components/CTASection.astro';
 import ContactForm from '../../../../components/ContactForm.astro';
-import { mainServices } from '../../../../data/services';
+import { mainServices, WAVE1_PRUNED_SUBSERVICES } from '../../../../data/services';
 import { buildLocalParagraph, buildLocalChallenges, buildAreasServed, buildLocalFaqs } from '../../../../data/services/local-context';
 import { locations, type Location } from '../../../../data/locations';
 import { combinations } from '../../../../data/combinations';
@@ -81,13 +81,7 @@ const serviceSchema = {
       "name": `${location.county} County`
     }
   },
-  "provider": {
-    "@type": "LocalBusiness",
-    "@id": `${site.url}/#organization`,
-    "name": site.name,
-    "telephone": site.phone,
-    "email": site.email
-  }
+  "provider": { "@id": `${site.url}/#organization` }
 };
 
 // FAQ schema
@@ -109,6 +103,10 @@ const faqSchema = faqItems.length > 0 ? {
   }))
 } : null;
 
+const combinedSchema = faqSchema
+  ? { "@context": "https://schema.org", "@graph": [serviceSchema, faqSchema] }
+  : serviceSchema;
+
 // Other services for this city (sidebar)
 const otherServices = mainServices.filter(ms => ms.slug !== service.slug);
 ---
@@ -117,10 +115,8 @@ const otherServices = mainServices.filter(ms => ms.slug !== service.slug);
   title={title}
   description={description}
   breadcrumbs={breadcrumbs}
-  schemaOverride={JSON.stringify(serviceSchema)}
+  schemaOverride={JSON.stringify(combinedSchema)}
 >
-  {faqSchema && <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} slot="head" />}
-
   <Header slot="header" />
 
   <!-- HERO -->
@@ -242,7 +238,7 @@ const otherServices = mainServices.filter(ms => ms.slug !== service.slug);
         Every project in {location.name} is handled by licensed, insured crews familiar with {location.county} County regulations and permit requirements.
       </p>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {service.subServices.map(sub => (
+        {service.subServices.filter(sub => !WAVE1_PRUNED_SUBSERVICES.has(sub.slug)).map(sub => (
           <a
             href={`/locations/${location.slug}/${service.slug}/${sub.slug}/`}
             class="bg-white rounded-xl p-6 transition-all hover:-translate-y-1 group"

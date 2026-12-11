@@ -1,0 +1,256 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import CTASection from '../../components/CTASection.astro';
+import ContactForm from '../../components/ContactForm.astro';
+import CostCalculator from '../../components/CostCalculator';
+import FAQAccordion from '../../components/FAQAccordion.tsx';
+import { costGuides, type CostGuidePage } from '../../data/costs';
+import { site } from '../../data/site';
+
+export function getStaticPaths() {
+  return costGuides.map((guide) => ({
+    params: { slug: guide.slug },
+    props: { guide },
+  }));
+}
+
+interface Props {
+  guide: CostGuidePage;
+}
+
+const { guide } = Astro.props;
+const otherGuides = costGuides.filter((g) => g.slug !== guide.slug);
+
+const breadcrumbs = [
+  { name: 'Cost Guide', url: '/costs/' },
+  { name: guide.title, url: `/costs/${guide.slug}/` },
+];
+
+const pageSchema = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      name: guide.heroHeading,
+      description: guide.metaDescription,
+      url: `${site.url}/costs/${guide.slug}/`,
+      publisher: { '@id': `${site.url}/#organization` },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: guide.faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: { '@type': 'Answer', text: f.answer },
+      })),
+    },
+  ],
+});
+---
+
+<BaseLayout
+  title={guide.seoTitle}
+  rawTitle={true}
+  description={guide.metaDescription}
+  breadcrumbs={breadcrumbs}
+  schemaOverride={pageSchema}
+>
+  <Header slot="header" />
+
+  <!-- Hero -->
+  <section class="relative bg-neutral-900 text-white pt-28 pb-16 overflow-hidden">
+    <div class="relative z-10 max-w-7xl mx-auto px-6">
+      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs text-neutral-300 mb-5 font-body">
+        <a href="/" class="hover:text-white transition-colors">Home</a>
+        <span>/</span>
+        <a href="/costs/" class="hover:text-white transition-colors">Costs</a>
+        <span>/</span>
+        <span class="text-white font-semibold">{guide.title}</span>
+      </nav>
+      <div class="max-w-3xl">
+        <span class="inline-block px-3 py-1 rounded-full bg-primary-600/25 border border-primary-500/40 text-primary-200 text-xs font-semibold uppercase tracking-wider mb-4 font-heading">
+          {guide.benchmarkRange} &middot; {guide.unitLabel}
+        </span>
+        <h1 class="font-heading font-extrabold text-3xl sm:text-5xl text-white leading-tight mb-4">
+          {guide.heroHeading}
+        </h1>
+        <p class="text-base sm:text-lg text-neutral-200 font-body leading-relaxed mb-7">
+          {guide.heroSubheading}
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a
+            href="#calculator-quote-form"
+            class="px-6 py-3.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-heading font-bold text-sm transition-all shadow-lg"
+          >
+            Request On-Site Quote
+          </a>
+          <a
+            href={guide.serviceHref}
+            class="px-6 py-3.5 rounded-xl border border-white/25 hover:bg-white/10 text-white font-heading font-semibold text-sm transition-colors"
+          >
+            {guide.serviceLabel} →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content + Sticky Form -->
+  <section class="py-14 bg-white">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div class="lg:col-span-8 space-y-12">
+          <!-- GEO Quick Answer -->
+          <div class="bg-primary-50/70 border border-primary-100 rounded-2xl p-6 sm:p-8">
+            <h2 class="font-heading font-bold text-xl text-neutral-900 mb-3">
+              Quick Budget Summary: {guide.title}
+            </h2>
+            <p class="text-sm sm:text-base text-neutral-700 leading-relaxed font-body">
+              {guide.geoAnswer}
+            </p>
+          </div>
+
+          <!-- Pre-selected Calculator -->
+          <div>
+            <CostCalculator
+              client:load
+              defaultProject={guide.calcKey}
+              phoneDisplay={site.phone}
+              phoneHref={`tel:${site.phoneRaw}`}
+              quoteTargetId="calculator-quote-form"
+            />
+          </div>
+
+          <!-- Scope Breakdown Table -->
+          <div>
+            <h2 class="font-heading font-bold text-2xl text-neutral-900 mb-4">
+              Typical Georgia Project Scope Brackets
+            </h2>
+            <div class="overflow-x-auto rounded-2xl border border-neutral-200">
+              <table class="w-full text-left border-collapse text-sm font-body">
+                <thead class="bg-neutral-900 text-white font-heading text-xs uppercase tracking-wider">
+                  <tr>
+                    <th class="px-5 py-3.5">Project Scope</th>
+                    <th class="px-5 py-3.5">Typical Planning Range</th>
+                    <th class="px-5 py-3.5">Key Assumptions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-neutral-200 bg-white">
+                  {guide.scopeBreakdown.map((row) => (
+                    <tr class="hover:bg-neutral-50">
+                      <td class="px-5 py-4 font-semibold text-neutral-900">{row.item}</td>
+                      <td class="px-5 py-4 font-bold text-primary-700 whitespace-nowrap">{row.typicalRange}</td>
+                      <td class="px-5 py-4 text-neutral-600">{row.notes}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Cost Drivers -->
+          <div>
+            <h2 class="font-heading font-bold text-2xl text-neutral-900 mb-5">
+              What Moves Your Final Georgia Quote Up or Down
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {guide.costDrivers.map((d) => (
+                <div class="bg-neutral-50 rounded-xl p-5 border border-neutral-200">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <h3 class="font-heading font-bold text-base text-neutral-900">{d.factor}</h3>
+                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-primary-50 text-primary-700 shrink-0 font-heading">
+                      {d.impact}
+                    </span>
+                  </div>
+                  <p class="text-sm text-neutral-600 font-body leading-relaxed">{d.detail}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <!-- Georgia Regional Considerations -->
+          <div>
+            <h2 class="font-heading font-bold text-2xl text-neutral-900 mb-4">
+              Regional Georgia Soil, Access &amp; Ordinance Notes
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {guide.regionalNotes.map((r) => (
+                <div class="rounded-xl p-5 border border-neutral-200 bg-white">
+                  <h3 class="font-heading font-bold text-base text-neutral-900 mb-2">{r.title}</h3>
+                  <p class="text-sm text-neutral-600 font-body leading-relaxed">{r.detail}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <!-- Pre-Estimate Checklist -->
+          <div class="bg-neutral-900 text-white rounded-2xl p-6 sm:p-8">
+            <h2 class="font-heading font-bold text-xl text-white mb-4">
+              Before Requesting a Binding Estimate
+            </h2>
+            <ul class="space-y-3">
+              {guide.checklist.map((item) => (
+                <li class="flex items-start gap-3 text-sm text-neutral-200 font-body">
+                  <span class="w-5 h-5 rounded-full bg-primary-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
+                    ✓
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+            <div class="mt-6 pt-5 border-t border-white/10 flex flex-wrap gap-4 text-xs font-heading">
+              <a href="/permits/" class="text-primary-300 hover:text-white underline">
+                Review Georgia EPD, 811 &amp; Erosion Permit Rules →
+              </a>
+              <a href={guide.serviceHref} class="text-primary-300 hover:text-white underline">
+                See Full {guide.serviceLabel} Details →
+              </a>
+            </div>
+          </div>
+
+          <!-- FAQs -->
+          <div>
+            <h2 class="font-heading font-bold text-2xl text-neutral-900 mb-6">
+              Frequently Asked Questions
+            </h2>
+            <FAQAccordion faqs={[...guide.faqs]} client:load />
+          </div>
+        </div>
+
+        <!-- Sticky Sidebar -->
+        <aside class="lg:col-span-4 space-y-6">
+          <div id="calculator-quote-form" class="sticky top-28 space-y-6">
+            <ContactForm
+              title={`Exact ${guide.serviceLabel} Quote`}
+              subtitle="Share your Georgia property address or county for an accurate on-site walkthrough quote."
+              compact={true}
+            />
+            <div class="bg-neutral-50 rounded-2xl p-6 border border-neutral-200">
+              <h3 class="font-heading font-bold text-sm uppercase tracking-wider text-neutral-900 mb-3">
+                Other Georgia Cost Guides
+              </h3>
+              <ul class="space-y-2.5 text-sm font-body">
+                {otherGuides.map((g) => (
+                  <li>
+                    <a
+                      href={`/costs/${g.slug}/`}
+                      class="flex items-center justify-between text-neutral-600 hover:text-primary-600 transition-colors"
+                    >
+                      <span>{g.title}</span>
+                      <span class="text-xs font-semibold text-neutral-400">→</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <CTASection />
+  <Footer slot="footer" />
+</BaseLayout>

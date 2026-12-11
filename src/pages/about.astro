@@ -3,29 +3,19 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CTASection from '../components/CTASection.astro';
-import { Image } from 'astro:assets';
 import { site } from '../data/site';
 
 const breadcrumbs = [
   { name: 'About Us', url: '/about/' }
 ];
-
-const breadcrumbSchema = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    { "@type": "ListItem", "position": 1, "name": "Home", "item": site.url + "/" },
-    { "@type": "ListItem", "position": 2, "name": "About Us", "item": site.url + "/about/" }
-  ]
-};
 ---
 
 <BaseLayout
-  title="Licensed Georgia Demolition Company | About Our Team"
-  description="Meet Georgia's trusted demolition experts. Fully licensed, insured, serving all 576 Cities since 2010 with safe residential, commercial, and industrial demolition."
+  title="About Our Demolition Team | Georgia Demolition & Removal"
+  description="Meet Georgia Demolition & Removal. Serving communities across all 159 Georgia counties with residential, commercial, and site preparation services."
   breadcrumbs={breadcrumbs}
+  rawTitle={true}
 >
-  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
   <Header slot="header" />
 
   <!-- Hero -->
@@ -61,7 +51,7 @@ const breadcrumbSchema = {
             Today, we operate across 576 cities across Georgia, with crews experienced in everything from historic structure preservation and sensitive demolition to large-scale commercial teardowns and industrial site clearances. Our team includes certified asbestos professionals, licensed demolition operators, and environmental compliance specialists who understand Georgia EPD regulations inside and out.
           </p>
           <p class="text-neutral-700 leading-relaxed" style="text-transform:none;font-family:var(--font-body);">
-            Every project we complete reflects our commitment to safety, environmental responsibility, and customer satisfaction. We handle every permit, every utility disconnection, every regulatory notification — so our clients can focus on their next project, not the paperwork.
+            Every project we quote reflects our commitment to clear scope boundaries, safety, and compliant disposal. We clarify municipal permit packets, utility disconnect checklists, Georgia EPD notification rules, and C&amp;D routing upfront so property owners know exactly what stays, what goes, and what happens before equipment arrives.
           </p>
         </div>
         <div class="space-y-4">
@@ -69,9 +59,9 @@ const breadcrumbSchema = {
             <img src="/images/content/demolition-team.webp" alt="Georgia demolition experts in safety gear operating heavy machinery on commercial site" class="w-full h-auto object-cover" loading="lazy" width="600" height="400" />
           </div>
           {[
-            { num: "500+", label: "Demolition Projects Completed" },
-            { num: "576+", label: "Georgia Cities Served" },
-            { num: "100%", label: "Licensed & Insured Coverage" },
+            { num: "159", label: "Georgia Counties Covered" },
+            { num: "576+", label: "Georgia Communities Listed" },
+            { num: "COI", label: "General Liability & Workers Comp" },
             { num: "24/7", label: "Emergency Response Available" }
           ].map(item => (
             <div class="bg-primary-600 rounded-xl p-6 text-white flex items-center gap-6">
@@ -91,7 +81,7 @@ const breadcrumbSchema = {
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         {[
           { title: "Licensed Demolition Contractor", text: "Fully licensed for demolition contracting across 576 cities across Georgia, with all required state and local licenses maintained current." },
-          { title: "Fully Insured", text: "Comprehensive general liability, pollution liability, and workers compensation insurance protecting our clients and their properties on every project." },
+          { title: "Fully Insured", text: "Commercial general liability and workers compensation insurance protecting property owners, crews, and neighboring structures on every project." },
           { title: "Georgia EPD Compliant", text: "Our team is current on all Georgia EPD regulations including asbestos NESHAP, erosion and sedimentation control, solid waste disposal, and air quality requirements." },
           { title: "Asbestos Certified", text: "Licensed asbestos surveyor and abatement operations for pre-demolition hazardous material management in compliance with Georgia EPD and federal NESHAP regulations." },
           { title: "Safety First", text: "OSHA-compliant safety programs, daily safety briefings, and personal protective equipment on every project site. Worker safety and public safety are our top priorities." },
@@ -142,4 +132,3 @@ const breadcrumbSchema = {
   <CTASection />
   <Footer slot="footer" />
 </BaseLayout>
-ut>

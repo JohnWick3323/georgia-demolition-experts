@@ -1,0 +1,226 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import CTASection from '../../components/CTASection.astro';
+import ContactForm from '../../components/ContactForm.astro';
+import FAQAccordion from '../../components/FAQAccordion.tsx';
+import { permitTopics, type PermitTopicPage } from '../../data/permits';
+import { site } from '../../data/site';
+
+export function getStaticPaths() {
+  return permitTopics.map((topic) => ({
+    params: { slug: topic.slug },
+    props: { topic },
+  }));
+}
+
+interface Props {
+  topic: PermitTopicPage;
+}
+
+const { topic } = Astro.props;
+const otherTopics = permitTopics.filter((t) => t.slug !== topic.slug);
+
+const breadcrumbs = [
+  { name: 'Georgia Permits', url: '/permits/' },
+  { name: topic.shortLabel, url: `/permits/${topic.slug}/` },
+];
+
+const pageSchema = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      name: topic.heroHeading,
+      description: topic.metaDescription,
+      url: `${site.url}/permits/${topic.slug}/`,
+      publisher: { '@id': `${site.url}/#organization` },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: topic.faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: { '@type': 'Answer', text: f.answer },
+      })),
+    },
+  ],
+});
+---
+
+<BaseLayout
+  title={topic.seoTitle}
+  rawTitle={true}
+  description={topic.metaDescription}
+  breadcrumbs={breadcrumbs}
+  schemaOverride={pageSchema}
+>
+  <Header slot="header" />
+
+  <!-- Hero -->
+  <section class="relative bg-neutral-900 text-white pt-28 pb-16 overflow-hidden">
+    <div class="relative z-10 max-w-7xl mx-auto px-6">
+      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs text-neutral-300 mb-5 font-body">
+        <a href="/" class="hover:text-white transition-colors">Home</a>
+        <span>/</span>
+        <a href="/permits/" class="hover:text-white transition-colors">Permits</a>
+        <span>/</span>
+        <span class="text-white font-semibold">{topic.shortLabel}</span>
+      </nav>
+      <div class="max-w-3xl">
+        <span class="inline-block px-3 py-1 rounded-full bg-primary-600/25 border border-primary-500/40 text-primary-200 text-xs font-semibold uppercase tracking-wider mb-4 font-heading">
+          {topic.authorityName} &middot; {topic.leadTime}
+        </span>
+        <h1 class="font-heading font-extrabold text-3xl sm:text-5xl text-white leading-tight mb-4">
+          {topic.heroHeading}
+        </h1>
+        <p class="text-base sm:text-lg text-neutral-200 font-body leading-relaxed mb-7">
+          {topic.heroSubheading}
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a
+            href="#permit-quote-form"
+            class="px-6 py-3.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-heading font-bold text-sm transition-all shadow-lg"
+          >
+            Request Site Walkthrough
+          </a>
+          <a
+            href="/costs/"
+            class="px-6 py-3.5 rounded-xl border border-white/25 hover:bg-white/10 text-white font-heading font-semibold text-sm transition-colors"
+          >
+            Open Cost Calculator →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content + Sticky Form -->
+  <section class="py-14 bg-white">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div class="lg:col-span-8 space-y-12">
+          <!-- GEO Quick Answer -->
+          <div class="bg-primary-50/70 border border-primary-100 rounded-2xl p-6 sm:p-8">
+            <h2 class="font-heading font-bold text-xl text-neutral-900 mb-3">
+              Regulatory Overview: {topic.shortLabel}
+            </h2>
+            <p class="text-sm sm:text-base text-neutral-700 leading-relaxed font-body">
+              {topic.geoAnswer}
+            </p>
+          </div>
+
+          <!-- Statutory Triggers / Checkpoints -->
+          <div>
+            <h2 class="font-heading font-bold text-2xl text-neutral-900 mb-5">
+              Key Triggers &amp; Thresholds in Georgia
+            </h2>
+            <div class="space-y-4">
+              {topic.checkpoints.map((cp) => (
+                <div class="rounded-2xl border border-neutral-200 p-6 bg-white shadow-sm">
+                  <h3 class="font-heading font-bold text-lg text-neutral-900 mb-2">{cp.title}</h3>
+                  <p class="text-sm text-neutral-700 font-body leading-relaxed mb-3">{cp.requirement}</p>
+                  <p class="text-xs text-neutral-500 font-body">
+                    <strong class="text-neutral-700 font-heading">Applies to:</strong> {cp.appliesTo}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <!-- Reference Table -->
+          <div>
+            <h2 class="font-heading font-bold text-2xl text-neutral-900 mb-4">
+              Agency Reference Details
+            </h2>
+            <div class="overflow-x-auto rounded-2xl border border-neutral-200">
+              <table class="w-full text-left border-collapse text-sm font-body">
+                <tbody class="divide-y divide-neutral-200 bg-white">
+                  <tr class="bg-neutral-50">
+                    <th class="px-5 py-3.5 font-heading font-bold text-neutral-900 w-1/3">Governing Authority</th>
+                    <td class="px-5 py-3.5 text-neutral-700">{topic.authorityName}</td>
+                  </tr>
+                  <tr>
+                    <th class="px-5 py-3.5 font-heading font-bold text-neutral-900">Primary Statute / Rule</th>
+                    <td class="px-5 py-3.5 text-neutral-700">{topic.primaryStatute}</td>
+                  </tr>
+                  {topic.agencyDetails.map((d) => (
+                    <tr>
+                      <th class="px-5 py-3.5 font-heading font-bold text-neutral-900">{d.label}</th>
+                      <td class="px-5 py-3.5 text-neutral-700">{d.value}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Action Checklist -->
+          <div class="bg-neutral-900 text-white rounded-2xl p-6 sm:p-8">
+            <h2 class="font-heading font-bold text-xl text-white mb-4">
+              Pre-Project Action Checklist
+            </h2>
+            <ul class="space-y-3">
+              {topic.checklist.map((item) => (
+                <li class="flex items-start gap-3 text-sm text-neutral-200 font-body">
+                  <span class="w-5 h-5 rounded-full bg-primary-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
+                    ✓
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+            <div class="mt-6 pt-5 border-t border-white/10 flex flex-wrap gap-4 text-xs font-heading">
+              {topic.relatedLinks.map((lnk) => (
+                <a href={lnk.href} class="text-primary-300 hover:text-white underline">
+                  {lnk.label} →
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <!-- FAQs -->
+          <div>
+            <h2 class="font-heading font-bold text-2xl text-neutral-900 mb-6">
+              Frequently Asked Questions
+            </h2>
+            <FAQAccordion faqs={[...topic.faqs]} client:load />
+          </div>
+        </div>
+
+        <!-- Sticky Sidebar -->
+        <aside class="lg:col-span-4 space-y-6">
+          <div id="permit-quote-form" class="sticky top-28 space-y-6">
+            <ContactForm
+              title="Verify Scope &amp; Scheduling"
+              subtitle="Tell us your Georgia city or county and what structures or land need clearing."
+              compact={true}
+            />
+            <div class="bg-neutral-50 rounded-2xl p-6 border border-neutral-200">
+              <h3 class="font-heading font-bold text-sm uppercase tracking-wider text-neutral-900 mb-3">
+                More Georgia Compliance Guides
+              </h3>
+              <ul class="space-y-2.5 text-sm font-body">
+                {otherTopics.map((t) => (
+                  <li>
+                    <a
+                      href={`/permits/${t.slug}/`}
+                      class="flex items-center justify-between text-neutral-600 hover:text-primary-600 transition-colors"
+                    >
+                      <span>{t.shortLabel}</span>
+                      <span class="text-xs font-semibold text-neutral-400">→</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <CTASection />
+  <Footer slot="footer" />
+</BaseLayout>

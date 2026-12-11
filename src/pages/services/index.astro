@@ -4,20 +4,11 @@ import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import CTASection from '../../components/CTASection.astro';
 import { mainServices } from '../../data/services';
-import { site } from '../../data/site';
+import { siteworkServices, siteworkHref } from '../../data/services/sitework';
 
 const breadcrumbs = [
   { name: 'Services', url: '/services/' }
 ];
-
-const breadcrumbSchema = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    { "@type": "ListItem", "position": 1, "name": "Home", "item": site.url + "/" },
-    { "@type": "ListItem", "position": 2, "name": "Services", "item": site.url + "/services/" }
-  ]
-};
 ---
 
 <BaseLayout
@@ -25,7 +16,6 @@ const breadcrumbSchema = {
   description="Full-service demolition across Georgia: residential teardowns, commercial clearing, industrial demo, and specialty removal. Licensed, insured, free estimates statewide."
   breadcrumbs={breadcrumbs}
 >
-  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
   <Header slot="header" />
 
   <!-- Hero -->
@@ -48,6 +38,40 @@ const breadcrumbSchema = {
   <!-- Services Hub -->
   <section class="py-16 bg-white">
     <div class="container mx-auto px-4 max-w-7xl">
+      <!-- Featured Sitework: Land Clearing & Excavation -->
+      <div class="mb-14 pb-12 border-b border-neutral-200">
+        <div class="mb-6">
+          <h2 class="text-2xl font-bold uppercase tracking-wide text-neutral-900">Land Clearing &amp; Excavation Services</h2>
+          <p class="text-neutral-600 mt-1 text-sm" style="text-transform:none;font-family:var(--font-body);">
+            Available across Georgia as stand-alone sitework or paired with demolition — request an estimate directly below.
+          </p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {siteworkServices.map(sw => (
+            <a href={siteworkHref(sw)} class="group flex flex-col sm:flex-row overflow-hidden rounded-xl border border-neutral-200 hover:border-primary-500 bg-neutral-50 transition-all shadow-sm hover:shadow-md">
+              <div class="sm:w-48 shrink-0 overflow-hidden bg-neutral-900">
+                <img
+                  src={sw.heroImage.w640}
+                  alt={sw.heroImage.alt}
+                  width="640"
+                  height="357"
+                  loading="lazy"
+                  decoding="async"
+                  class="w-full h-44 sm:h-full object-cover transition-transform group-hover:scale-105"
+                />
+              </div>
+              <div class="p-5 flex flex-col justify-between">
+                <div>
+                  <h3 class="font-bold text-lg text-neutral-900 group-hover:text-primary-700 font-heading mb-1.5">{sw.heroHeading}</h3>
+                  <p class="text-xs text-neutral-600 leading-relaxed mb-3" style="text-transform:none;font-family:var(--font-body);">{sw.heroLead}</p>
+                </div>
+                <span class="text-xs font-bold text-primary-600 uppercase tracking-wide font-heading">View scope &amp; request quote →</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+
       <div class="space-y-16">
         {mainServices.map(category => (
           <div class="border-b border-neutral-100 pb-16 last:border-0">

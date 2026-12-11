@@ -1,0 +1,180 @@
+---
+import type { SiteworkService } from '../data/services/sitework';
+
+interface Props {
+  entry: SiteworkService;
+}
+
+const { entry } = Astro.props;
+---
+
+<div id="sitework-details" class="space-y-12">
+  <!-- Overview -->
+  <section aria-labelledby="sitework-overview-heading">
+    <h2 id="sitework-overview-heading" class="font-bold mb-4 font-heading text-neutral-900" style="font-size:1.8rem">
+      {entry.overviewHeading}
+    </h2>
+    <div class="space-y-4 leading-relaxed text-lg font-body text-neutral-600">
+      {entry.overviewParagraphs.map((p) => (
+        <p>
+          {p.before}
+          {p.link && (
+            <a href={p.link.href} class="font-semibold text-primary-600 hover:text-primary-700 underline underline-offset-4">
+              {p.link.label}
+            </a>
+          )}
+          {p.after}
+          {p.secondLink && (
+            <a href={p.secondLink.href} class="font-semibold text-primary-600 hover:text-primary-700 underline underline-offset-4">
+              {p.secondLink.label}
+            </a>
+          )}
+          {p.end}
+        </p>
+      ))}
+    </div>
+  </section>
+
+  <!-- Clear / Keep / Confirm or Dig / Material / Handoff Checklist -->
+  <section aria-labelledby="sitework-checklist-heading">
+    <h2 id="sitework-checklist-heading" class="font-bold mb-6 font-heading text-neutral-900" style="font-size:1.8rem">
+      {entry.checklistHeading}
+    </h2>
+    <div class="grid grid-cols-1 gap-4">
+      {entry.checklistItems.map((item) => (
+        <div class="flex items-start gap-4 p-5 rounded-xl bg-neutral-50 border border-neutral-200">
+          <div class="w-8 h-8 rounded-lg bg-primary-600 flex items-center justify-center shrink-0 mt-0.5">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg>
+          </div>
+          <div>
+            <h3 class="font-bold text-base font-heading text-neutral-900 mb-1">{item.label}</h3>
+            <p class="text-sm leading-relaxed font-body text-neutral-600">{item.detail}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- Comparison / Scope Table -->
+  <section aria-labelledby="sitework-table-heading">
+    <h2 id="sitework-table-heading" class="font-bold mb-3 font-heading text-neutral-900" style="font-size:1.8rem">
+      {entry.tableHeading}
+    </h2>
+    {entry.tableIntro && (
+      <p class="text-sm leading-relaxed mb-5 font-body text-neutral-600">{entry.tableIntro}</p>
+    )}
+    <div class="overflow-x-auto rounded-xl border border-neutral-200">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-neutral-900 text-white">
+            {entry.tableColumns.map((col) => (
+              <th scope="col" class="px-4 py-3.5 text-xs font-bold uppercase tracking-wider font-heading">
+                {col}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-neutral-200 bg-white">
+          {entry.tableRows.map((row) => (
+            <tr class="hover:bg-neutral-50 transition-colors">
+              {row.map((cell, idx) =>
+                idx === 0 ? (
+                  <th scope="row" class="px-4 py-3.5 text-sm font-semibold font-heading text-neutral-900 align-top">
+                    {cell}
+                  </th>
+                ) : (
+                  <td class="px-4 py-3.5 text-sm font-body text-neutral-600 align-top leading-relaxed">
+                    {cell}
+                  </td>
+                )
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Estimate Drivers -->
+  <section aria-labelledby="sitework-estimate-heading">
+    <h2 id="sitework-estimate-heading" class="font-bold mb-3 font-heading text-neutral-900" style="font-size:1.8rem">
+      {entry.estimateHeading}
+    </h2>
+    <p class="text-sm leading-relaxed mb-6 font-body text-neutral-600">{entry.estimateIntro}</p>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {entry.estimateFactors.map((factor) => (
+        <div class="bg-neutral-50 rounded-xl p-5 border border-neutral-200">
+          <h3 class="font-bold text-sm mb-1.5 font-heading text-neutral-900">{factor.title}</h3>
+          <p class="text-sm leading-relaxed font-body text-neutral-600">{factor.detail}</p>
+        </div>
+      ))}
+    </div>
+    <div class="mt-5 flex flex-wrap gap-3 text-xs font-heading font-semibold">
+      <a
+        href={entry.slug === 'excavation-services' ? '/costs/basement-excavation-cost-georgia/' : '/costs/land-clearing-cost-georgia/'}
+        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary-50 text-primary-700 hover:bg-primary-100 transition-colors"
+      >
+        {entry.slug === 'excavation-services' ? 'Basement & Site Excavation Cost Guide →' : 'Land Clearing Cost per Acre Guide →'}
+      </a>
+      <a
+        href={entry.slug === 'excavation-services' ? '/permits/georgia-811-utility-locate/' : '/permits/georgia-erosion-sediment-control/'}
+        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-neutral-100 text-neutral-700 hover:bg-neutral-200 transition-colors"
+      >
+        {entry.slug === 'excavation-services' ? 'Georgia 811 Dig Notice Rules →' : 'Georgia Erosion & Stream Buffer Rules →'}
+      </a>
+    </div>
+  </section>
+
+  <!-- Quote Prep Checklist + Primary CTA -->
+  <section aria-labelledby="sitework-quote-prep-heading" class="rounded-2xl p-7 bg-primary-50 border border-primary-200">
+    <h2 id="sitework-quote-prep-heading" class="font-bold mb-2 font-heading text-neutral-900" style="font-size:1.5rem">
+      {entry.quotePrepHeading}
+    </h2>
+    <p class="text-sm mb-4 font-body text-neutral-700">{entry.quotePrepIntro}</p>
+    <ul class="space-y-2.5 mb-6">
+      {entry.quotePrepItems.map((item) => (
+        <li class="flex items-start gap-2.5 text-sm font-body text-neutral-800">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C41C1C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 mt-0.5"><path d="m20 6-11 11-5-5"/></svg>
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
+    <div class="flex flex-wrap items-center gap-4">
+      <a href="/contact/" class="inline-flex items-center justify-center bg-primary-600 hover:bg-primary-700 text-white font-bold px-6 py-3 rounded-lg text-sm font-heading transition-all shadow-md">
+        Request an Estimate
+      </a>
+      <span class="text-sm font-body text-neutral-700">
+        {entry.relatedLink.prompt}{' '}
+        <a href={entry.relatedLink.href} class="font-semibold text-primary-700 underline underline-offset-4 hover:text-primary-800">
+          {entry.relatedLink.label}
+        </a>
+      </span>
+    </div>
+    {entry.secondaryLink && (
+      <p class="mt-3 text-xs font-body text-neutral-600">
+        {entry.secondaryLink.prompt}{' '}
+        <a href={entry.secondaryLink.href} class="font-semibold text-primary-700 underline underline-offset-4 hover:text-primary-800">
+          {entry.secondaryLink.label}
+        </a>
+      </p>
+    )}
+  </section>
+
+  <!-- Buyer FAQs -->
+  <section aria-labelledby="sitework-faq-heading">
+    <h2 id="sitework-faq-heading" class="font-bold mb-6 font-heading text-neutral-900" style="font-size:1.8rem">
+      Frequently Asked Questions
+    </h2>
+    <div class="space-y-3">
+      {entry.faqs.map((faq) => (
+        <details class="group rounded-xl bg-neutral-50 border border-neutral-200 p-5">
+          <summary class="font-semibold cursor-pointer font-heading text-neutral-900 flex items-center justify-between gap-3 list-none">
+            <span>{faq.question}</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C41C1C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 transition-transform group-open:rotate-180"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <p class="mt-3 text-sm leading-relaxed font-body text-neutral-600">{faq.answer}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</div>

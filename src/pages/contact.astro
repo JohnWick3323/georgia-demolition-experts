@@ -3,29 +3,19 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ContactForm from '../components/ContactForm.astro';
-import { Image } from 'astro:assets';
 import { site } from '../data/site';
 
 const breadcrumbs = [
   { name: 'Contact', url: '/contact/' }
 ];
-
-const breadcrumbSchema = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    { "@type": "ListItem", "position": 1, "name": "Home", "item": site.url + "/" },
-    { "@type": "ListItem", "position": 2, "name": "Contact", "item": site.url + "/contact/" }
-  ]
-};
 ---
 
 <BaseLayout
   title="Free Demolition Estimate Georgia | Contact Us"
   description="Get a free demolition estimate from Georgia's licensed contractors. Call (888) 643-4199 or use our online form — fast response, all 576 Cities served."
   breadcrumbs={breadcrumbs}
+  rawTitle={true}
 >
-  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
   <Header slot="header" />
 
   <!-- Hero -->
@@ -123,24 +113,26 @@ const breadcrumbSchema = {
     </div>
   </section>
 
-  <!-- Google Maps Section -->
-  <section class="py-12 bg-neutral-50">
-    <div class="max-w-7xl mx-auto px-6">
-      <h2 class="text-2xl font-bold mb-6 font-heading" style="color:#1A1A1A">Our Georgia Service Area</h2>
-      <div class="rounded-2xl overflow-hidden shadow-lg" style="height:420px">
-        <iframe
-          width="100%"
-          height="100%"
-          style="border:0"
-          loading="lazy"
-          allowfullscreen
-          referrerpolicy="no-referrer-when-downgrade"
-          src={site.googleMapsEmbedKey ? `https://www.google.com/maps/embed/v1/place?key=${site.googleMapsEmbedKey}&q=Georgia,USA&zoom=7` : undefined}
-        ></iframe>
+  {site.googleMapsEmbedKey && (
+    <section class="py-12 bg-neutral-50">
+      <div class="max-w-7xl mx-auto px-6">
+        <h2 class="text-2xl font-bold mb-6 font-heading" style="color:#1A1A1A">Our Georgia Service Area</h2>
+        <div class="rounded-2xl overflow-hidden shadow-lg" style="height:420px">
+          <iframe
+            width="100%"
+            height="100%"
+            style="border:0"
+            loading="lazy"
+            allowfullscreen
+            referrerpolicy="no-referrer-when-downgrade"
+            src={`https://www.google.com/maps/embed/v1/place?key=${site.googleMapsEmbedKey}&q=Georgia,USA&zoom=7`}
+            title="Georgia Demolition & Removal Statewide Service Area"
+          ></iframe>
+        </div>
+        <p class="text-sm text-neutral-500 mt-3 font-body">We serve 576 cities across Georgia — from the Blue Ridge Mountains to the Golden Isles coast.</p>
       </div>
-      <p class="text-sm text-neutral-500 mt-3 font-body">We serve 576 cities across Georgia — from the Blue Ridge Mountains to the Golden Isles coast.</p>
-    </div>
-  </section>
+    </section>
+  )}
 
   <Footer slot="footer" />
 </BaseLayout>

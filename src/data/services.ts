@@ -1,3 +1,100 @@
+export const WAVE1_PRUNED_SUBSERVICES = new Set<string>([
+  'patio-removal',
+  'driveway-removal',
+  'basement-removal',
+  'underwater-demolition',
+  'concrete-steps-removal',
+]);
+
+export interface ServiceScopeNote {
+  readonly scopeExpectation: string;
+  readonly whatIsIncluded: ReadonlyArray<string>;
+  readonly whatIsExcluded: ReadonlyArray<string>;
+}
+
+export const serviceScopeNotes: Record<string, ServiceScopeNote> = {
+  'home-demolition': {
+    scopeExpectation: 'Written estimates specify slab vs. crawlspace vs. full basement extraction, driveway/outbuilding boundaries, and backfill expectations before wrecking begins.',
+    whatIsIncluded: [
+      'Mechanical structural demolition of the main house frame and roof',
+      'Debris loading and hauling to Georgia EPD-permitted C&D landfills',
+      'Removal of agreed foundation slab, crawlspace piers, or basement walls',
+      'Rough backfilling and leveling of the disturbed house footprint',
+    ],
+    whatIsExcluded: [
+      'Direct utility provider electric, gas, or municipal water meter disconnects',
+      'Third-party asbestos surveys or licensed RACM abatement (verified pre-walk)',
+      'Undisclosed underground fuel tanks, cisterns, or county DPH septic pumping unless itemized',
+      'Trees, detached sheds, fencing, or driveways outside marked work lines',
+    ],
+  },
+  'mobile-home-removal': {
+    scopeExpectation: 'Applies to single-wide and double-wide manufactured units where on-site demolition and steel chassis recycling are safer than highway transport.',
+    whatIsIncluded: [
+      'Complete superstructure tear-down (roofing, framing, siding, skirting)',
+      'Steel I-beam chassis frame cutting and haul-off for scrap metal recycling',
+      'Clean C&D debris load-out and site raking around preserved hookups',
+    ],
+    whatIsExcluded: [
+      'Personal household furniture, tires, appliances with refrigerants, or hazmat drums inside',
+      'County tax title cancellation paperwork or electrical pole disconnections',
+      'Existing septic tank crushing or reuse inspections unless expressly scoped',
+    ],
+  },
+  'pool-removal': {
+    scopeExpectation: 'Every quote separates partial crush-and-fill demolition from 100% full shell removal upfront based on your yard access and future build plans.',
+    whatIsIncluded: [
+      'Drilling floor drainage holes or breaking out 100% of gunite/vinyl shell (per chosen scope)',
+      'Knockdown of top bond beam, coping, and specified surrounding deck concrete',
+      'Clean imported dirt/fill placement and mechanical compaction in layered lifts',
+    ],
+    whatIsExcluded: [
+      'Pump-out of standing pool water if local stormwater discharge restrictions apply',
+      'Utility disconnect for electrical pool pumps, gas heaters, or outdoor kitchens',
+      'Engineered structural compaction testing unless ordered separately for future construction',
+    ],
+  },
+  'concrete-removal': {
+    scopeExpectation: 'Concrete slabs, driveways, and garage pads are scoped by square footage, slab thickness, rebar reinforcement, and clean aggregate recycling proximity.',
+    whatIsIncluded: [
+      'Perimeter diamond wet saw-cutting where slab meets kept garages or walkways',
+      'Hydraulic breaking, rebar extraction, and concrete haul-off to crushing facilities',
+      'Exposed earth sub-base cleanup ready for gravel or re-pouring prep',
+    ],
+    whatIsExcluded: [
+      'Relocation of shallow active sprinkler lines, gas lines, or invisible pet fencing',
+      'Post-demolition gravel base placement, compacted stone, or new concrete finishing',
+      'Oil-contaminated or chemically coated industrial slabs unless tested beforehand',
+    ],
+  },
+  'fire-water-restoration': {
+    scopeExpectation: 'Emergency fire-damaged teardown or selective flood gutting scopes coordinate safety shoring boundaries, adjuster documentation, and intact-structure protection.',
+    whatIsIncluded: [
+      'Unsafe charred structural knock-down or selective drywall, insulation & subfloor gutting',
+      'Segregated debris load-out and written tonnage/scope records for adjuster review',
+      'Temporary perimeter fencing or dust/debris containment on partial salvage jobs',
+    ],
+    whatIsExcluded: [
+      'Licensed structural engineering stamps or municipal red-tag structural clearance letters',
+      'HVAC ductwork rebuild, electrical rewiring, or certified microbial clearance testing',
+      'Specialized RACM asbestos/lead containment where pre-1981 materials test positive',
+    ],
+  },
+  'selective-demolition': {
+    scopeExpectation: 'Interior strip-outs, wall removals, and partial concrete cuts require surgical protection of adjacent load-bearing bays, mechanicals, and occupied suites.',
+    whatIsIncluded: [
+      'Marked non-structural partition, ceiling grid, flooring, and fixture gutting',
+      'Saw-cut concrete trenching, slab openings, and debris chute/bin haul-out',
+      'Broom-swept turnover ready for framing, plumbing, and electrical trades',
+    ],
+    whatIsExcluded: [
+      'Temporary structural shoring engineering stamps before modifying load-bearing steel or beams',
+      'Utility isolation, lockout/tagout of live panels/chilled water loops, or fire-alarm bypasses',
+      'Hidden hazardous coatings, PCBs, or regulated mercury ballasts unless flagged upfront',
+    ],
+  },
+};
+
 export interface SubService {
   slug: string;
   name: string;
@@ -27,8 +124,6 @@ export interface MainService {
   subServices: SubService[];
 }
 
-const PHONE = "(888) 643-4199";
-
 // Helper to create a subService
 function sub(
   slug: string, name: string, parentSlug: string, parentName: string,
@@ -56,9 +151,9 @@ export const mainServices: MainService[] = [
         ["Complete structural demolition of basement walls and floors","Safe utility disconnection and permit coordination","Efficient debris removal and recycling","Proper backfill and compaction to prevent settling","Final grading and site restoration"],
         ["Free on-site assessment and permit identification","Utility disconnection coordination with local Georgia providers","Systematic structural demolition using excavators and breakers","Debris hauling to licensed Georgia disposal facilities","Backfill, compaction, and final site grading"],
         [{question:"How long does a basement removal take in Georgia?",answer:"Most residential basement removals in Georgia take 3–7 days depending on size, soil conditions, and access. Clay-heavy Georgia soils can add time for backfill compaction."},{question:"Do I need a permit to remove a basement in Georgia?",answer:"Yes. Most Georgia counties require a demolition permit before basement removal. We handle the permit process with your local county building department."},{question:"Will basement removal affect my foundation?",answer:"We carefully assess the structural relationship between your basement and the rest of your home before work begins. Our crews use precision equipment to avoid damage to adjacent structures."},{question:"How much does basement removal cost in Georgia?",answer:"Basement removal costs in Georgia typically range from $8,000 to $25,000 depending on size, depth, soil conditions, and disposal requirements. Contact us for a free estimate."}],
-        "Basement removal is a complex demolition task that requires experienced crews, heavy equipment, and thorough knowledge of Georgia building codes. Georgia's red clay soil presents unique challenges for basement excavation and backfill—improper compaction can lead to settling issues that affect the entire property. Our Georgia Demolition & Removal team has completed hundreds of basement removal projects across metro Atlanta, Augusta, Savannah, and throughout 576 cities across Georgia. Whether you're removing a failed basement to rebuild, eliminating water intrusion problems, or clearing the way for new construction, our licensed and insured crews deliver safe, efficient results every time.",
-        "We begin every Georgia basement removal project with a thorough structural assessment. Our engineers identify load-bearing walls, utility entry points, and drainage considerations unique to your Georgia property. We use hydraulic excavators, concrete breakers, and skid steers to systematically remove basement walls, slabs, and footings. All concrete is crushed on-site where possible and recycled at Georgia-certified facilities. Backfill material is compacted in lifts to meet Georgia building standards and drainage is addressed to comply with local stormwater management requirements.",
-        "In Georgia, basement removal projects require coordination with county building departments, which vary significantly across the state. Fulton County and DeKalb County in metro Atlanta have detailed permitting requirements, while rural Georgia counties may have simpler processes. Georgia's EPD regulations apply to any project disturbing more than one acre of land. Our team knows every county's rules and maintains strong relationships with local inspectors across Cobb, Gwinnett, Cherokee, Henry, and all other Georgia counties to ensure smooth project completion."
+        "Basement removal requires experienced crews, heavy equipment, and familiarity with Georgia building codes. Georgia's red clay soil presents challenges for basement excavation and backfill compaction so settled fill does not impact adjacent yards or new construction. Georgia Demolition & Removal delivers structured basement removal across metro Atlanta, Augusta, Savannah, and statewide counties — whether removing a compromised basement to rebuild or clearing the footprint cleanly.",
+        "Every Georgia basement removal begins with a structural and utility review. Crews identify load-bearing transitions, utility entry points, and perimeter drainage before mobilizing hydraulic excavators, breakers, and haul trucks. Concrete rubble is separated for aggregate crushing where feasible, while clean backfill material is compacted in lifts to meet Georgia site stability expectations.",
+        "Basement removal across Georgia requires coordination with county building offices and Georgia EPD thresholds. Metro jurisdictions like Fulton and DeKalb enforce strict setback and tree-protection reviews, while projects disturbing 1+ acre trigger NPDES erosion controls. We clarify local permit responsibilities, Georgia 811 locates, and backfill expectations in writing prior to mobilization."
       ),
       sub("chimney-removal","Chimney Removal","residential-demolition","Residential Demolition and Removal",
         "Safe and complete chimney removal services for Georgia homes. We demolish brick, stone, and masonry chimneys from roof to foundation with minimal disruption.",
@@ -317,7 +412,7 @@ export const mainServices: MainService[] = [
         "Commercial Demolition in Georgia",
         ["Retail center, office, and warehouse demolition","Minimal disruption to adjacent operating businesses","Complete utility disconnection and hazmat abatement","Controlled demolition with dust and debris management","Detailed project scheduling and milestone reporting"],
         ["Pre-demolition survey, asbestos and lead testing","Permit acquisition and utility disconnection","Perimeter fencing and dust control setup","Systematic commercial structure demolition","Debris removal, grading, and site restoration"],
-        [{question:"Can you demolish a commercial building while adjacent businesses remain open?",answer:"Yes. We develop detailed safety and logistics plans to conduct commercial demolition while minimizing disruption to neighboring tenants. Dust control, noise management, and access planning are all coordinated."},{question:"How quickly can you mobilize for commercial demolition in Georgia?",answer:"We can typically mobilize for commercial demolition within 1–2 weeks of contract execution, after permit acquisition. Emergency or time-sensitive situations can be expedited."},{question:"What insurance do you carry for commercial demolition in Georgia?",answer:"We carry contractor's general liability insurance, pollution liability coverage, and workers compensation insurance required for commercial demolition projects in Georgia."},{question:"Do you handle commercial demolition permits in all Georgia counties?",answer:"Yes. We manage permitting for commercial demolition with all 576 Georgia city building departments and incorporated municipalities."}],
+        [{question:"Can you demolish a commercial building while adjacent businesses remain open?",answer:"Yes. We develop detailed safety and logistics plans to conduct commercial demolition while minimizing disruption to neighboring tenants. Dust control, noise management, and access planning are all coordinated."},{question:"How quickly can you mobilize for commercial demolition in Georgia?",answer:"We can typically mobilize for commercial demolition within 1–2 weeks of contract execution, after permit acquisition. Emergency or time-sensitive situations can be expedited."},{question:"What insurance do you carry for commercial demolition in Georgia?",answer:"We carry commercial general liability insurance and workers compensation coverage for Georgia demolition work, with Certificates of Insurance (COI) provided before work begins."},{question:"How do commercial demolition permits and Georgia EPD GEOS work?",answer:"We coordinate commercial demolition permit checklists, Georgia EPD 10-working-day GEOS asbestos filings, and local municipal building sign-offs in writing prior to mobilization."}],
         "Commercial demolition in Georgia is a booming sector driven by redevelopment, adaptive reuse, and the constant churn of the commercial real estate market. Aging strip malls in DeKalb County, obsolete office parks in Gwinnett County, and outdated industrial facilities in Richmond and Muscogee counties all eventually need to be cleared for new development. Georgia Demolition & Removal provides complete commercial demolition services for property owners, developers, REITs, and municipalities across all of Georgia's 576 Cities.",
         "Commercial demolition requires more complex pre-demolition planning than residential projects. We begin with NESHAP-compliant asbestos surveys, lead paint assessments, and PCB screenings for electrical equipment. Utility disconnections are coordinated with Georgia utilities and often require advance scheduling of 2–6 weeks. Perimeter controls including fencing, dust curtains, and erosion controls are installed before demolition begins. The demolition sequence is engineered to manage debris flow and maintain safe working conditions throughout the project.",
         "Commercial demolition in Georgia's urban counties faces unique regulatory oversight. Fulton County, Chatham County, and Richmond County have active code enforcement programs monitoring commercial demolition sites for compliance with dust, noise, and working hours requirements. In some Georgia municipalities, commercial demolition within certain zoning districts requires a development plan review before permits are issued, to ensure the cleared site is appropriate for the proposed replacement use."

@@ -6,7 +6,7 @@ import CTASection from '../../components/CTASection.astro';
 import ContactForm from '../../components/ContactForm.astro';
 import { Image } from 'astro:assets';
 import { locations, type Location } from '../../data/locations';
-import { mainServices } from '../../data/services';
+import { mainServices, WAVE1_PRUNED_SUBSERVICES } from '../../data/services';
 import { site } from '../../data/site';
 import { demolitionNews } from '../../data/demolitionNews';
 
@@ -28,10 +28,6 @@ const nearbyCities = locations
   .filter(loc => loc.region === location.region && loc.slug !== location.slug)
   .slice(0, 6);
 
-// Top cities for combo page links
-const topCitySlugs = ["atlanta","savannah","augusta","columbus","macon","athens","marietta","sandy-springs","alpharetta","warner-robins","valdosta","gainesville","dalton","rome","cumming"];
-const hasComboPages = topCitySlugs.includes(location.slug);
-
 // 4-tier pruning by population:
 //   A (>=50k):   main page only — MONEY PAGES get deep inline content
 //   B (10k-50k): full — service + subservice pages
@@ -50,47 +46,38 @@ const breadcrumbs = [
 
 // City-specific FAQs
 const cityFaqs = [
-  { question: `What demolition services do you offer in ${location.name}, GA?`, answer: `We offer residential demolition, commercial demolition, industrial demolition, pool removal, deck demolition, garage teardowns, interior gutting, and complete site clearing in ${location.name} and throughout ${location.county} County, Georgia.` },
-  { question: `Do I need a permit for demolition in ${location.name}?`, answer: `Yes, most demolition projects in ${location.name} require permits from the ${location.county} County building department. We handle the entire permit process for you, including notifications to Georgia EPD.` },
-  { question: `How much does demolition cost in ${location.name}, GA?`, answer: `Demolition costs in ${location.name} vary based on structure size, materials, and site conditions. Residential demolitions typically range from $5,000 to $25,000. Contact us for a free on-site estimate in ${location.county} County.` },
-  { question: `Are you licensed and insured for demolition in ${location.county} County?`, answer: `Yes. Georgia Demolition & Removal is fully licensed and insured for all demolition work in ${location.county} County, carrying general liability, pollution liability, and workers compensation coverage.` }
+  { question: `What demolition services do you offer in ${location.name}, GA?`, answer: `We offer residential demolition, commercial tear-downs, pool removal, concrete slab removal, interior selective gutting, land clearing, and excavation in ${location.name} and throughout ${location.county} County, Georgia.` },
+  { question: `Do I need a permit for demolition in ${location.name}?`, answer: `Most demolition projects in ${location.name} require permits from your city or ${location.county} County building office, plus Georgia 811 locates (2 full business days) before digging and Georgia EPD 10-working-day GEOS filing where commercial or multi-unit rules apply. We clarify filing and utility disconnect responsibilities in writing before scheduling.` },
+  { question: `How much does demolition cost in ${location.name}, GA?`, answer: `Demolition costs in ${location.name} vary based on structure square footage, slab or basement extraction, disposal weight, and yard access. Preview planning brackets on our Georgia Cost Calculator or request a written on-site estimate in ${location.county} County.` },
+  { question: `Are you insured for demolition work in ${location.county} County?`, answer: `Yes. Georgia Demolition & Removal operates with commercial general liability and workers compensation coverage across ${location.county} County, and property owners can request a Certificate of Insurance (COI) before work begins.` }
 ];
 
-// Combined @graph schema: LocalBusiness + FAQPage
+// Combined @graph schema: Service + FAQPage
 const pageSchema = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "LocalBusiness",
-      "name": `${site.name} — ${location.name}`,
+      "@type": "Service",
+      "name": `Demolition Services in ${location.name}, GA`,
       "description": location.metaDescription,
       "url": `${site.url}/locations/${location.slug}/`,
-      "telephone": site.phone,
-      "email": site.email,
-      "openingHoursSpecification": site.openingHoursSpecification.map(spec => ({
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": spec.dayOfWeek,
-        "opens": spec.opens,
-        "closes": spec.closes
-      })),
-      "aggregateRating": {
-        "@type": "AggregateRating",
-        "ratingValue": site.aggregateRating.ratingValue,
-        "reviewCount": site.aggregateRating.reviewCount,
-        "bestRating": site.aggregateRating.bestRating,
-        "worstRating": site.aggregateRating.worstRating
-      },
+      "provider": { "@id": `${site.url}/#organization` },
       "areaServed": {
         "@type": "City",
         "name": location.name,
-        "addressRegion": "GA",
-        "addressCountry": "US"
+        "containedIn": {
+          "@type": "AdministrativeArea",
+          "name": `${location.county} County, Georgia`
+        }
       },
       ...(location.geo ? {
-        "geo": {
-          "@type": "GeoCoordinates",
-          "latitude": location.geo.lat,
-          "longitude": location.geo.lng
+        "location": {
+          "@type": "Place",
+          "geo": {
+            "@type": "GeoCoordinates",
+            "latitude": location.geo.lat,
+            "longitude": location.geo.lng
+          }
         }
       } : {})
     },
@@ -149,12 +136,12 @@ const pageSchema = {
             <div class="text-xs mt-0.5 font-body" style="color:rgba(255,255,255,0.6)">Primary service area</div>
           </div>
           <div>
-            <div class="font-bold text-xl font-heading" style="color:#F87171">{site.aggregateRating.ratingValue}★</div>
-            <div class="text-xs mt-0.5 font-body" style="color:rgba(255,255,255,0.6)">{site.aggregateRating.reviewCount} reviews</div>
+            <div class="font-bold text-xl font-heading" style="color:#F87171">Our crews</div>
+            <div class="text-xs mt-0.5 font-body" style="color:rgba(255,255,255,0.6)">Project coordination</div>
           </div>
           <div>
-            <div class="font-bold text-xl font-heading" style="color:#F87171">Licensed</div>
-            <div class="text-xs mt-0.5 font-body" style="color:rgba(255,255,255,0.6)">& fully insured</div>
+            <div class="font-bold text-xl font-heading" style="color:#F87171">Owned equipment</div>
+            <div class="text-xs mt-0.5 font-body" style="color:rgba(255,255,255,0.6)">Planned for site access</div>
           </div>
         </div>
         <div class="flex flex-wrap gap-4">
@@ -187,7 +174,7 @@ const pageSchema = {
               Georgia Demolition & Removal provides complete demolition and removal services in {location.name} and throughout {location.county} County. Whether you need a residential structure torn down, a commercial property cleared, or specialty demolition work completed, our licensed and insured crews are ready to serve your {location.name} project.
             </p>
             <p class="leading-relaxed mb-4 font-body" style="color:#4B5563">
-              We are intimately familiar with {location.county} County's building department processes, permit requirements, and local regulations. Our team handles the entire project lifecycle — from permit acquisition and utility disconnection to final grading and erosion control — ensuring your {location.name} demolition is completed on time, on budget, and in full compliance with Georgia law.
+              Every {location.name} estimate sets clear pre-work expectations upfront for {location.county} County building inspections, Georgia 811 utility locates, and utility disconnect confirmations—along with written C&amp;D disposal and rough backfill terms before mobilization.
             </p>
             {location.soilType && (
               <div class="p-4 rounded-xl flex gap-3 mb-4" style="background:#F5F3EF">
@@ -248,15 +235,15 @@ const pageSchema = {
                     </a>
                   </div>
                   <ul class="space-y-1.5">
-                    {hasSubservicePages && cat.subServices.slice(0, 5).map(sub => (
+                    {hasSubservicePages && cat.subServices.filter(sub => !WAVE1_PRUNED_SUBSERVICES.has(sub.slug)).slice(0, 5).map(sub => (
                       <li>
                         <a href={`/locations/${location.slug}/${cat.slug}/${sub.slug}/`} class="text-xs font-body hover:text-primary-600 transition-colors" style="color:#6B7280">
                           → {sub.name}
                         </a>
                       </li>
                     ))}
-                    {hasSubservicePages && cat.subServices.length > 5 && (
-                      <li class="text-xs font-body" style="color:#9CA3AF">+{cat.subServices.length - 5} more services</li>
+                    {hasSubservicePages && cat.subServices.filter(sub => !WAVE1_PRUNED_SUBSERVICES.has(sub.slug)).length > 5 && (
+                      <li class="text-xs font-body" style="color:#9CA3AF">+{cat.subServices.filter(sub => !WAVE1_PRUNED_SUBSERVICES.has(sub.slug)).length - 5} more services</li>
                     )}
                   </ul>
                 </div>
@@ -464,7 +451,7 @@ const pageSchema = {
           )}
 
           <!-- Map -->
-          {location.geo && (
+          {location.geo && site.googleMapsEmbedKey && (
             <div class="rounded-2xl overflow-hidden" style="border:1px solid #E5E7EB; aspect-ratio:4/3">
               <iframe
                 width="100%"
@@ -472,7 +459,7 @@ const pageSchema = {
                 style="border:0"
                 loading="lazy"
                 allowfullscreen
-                src={site.googleMapsEmbedKey ? `https://www.google.com/maps/embed/v1/place?key=${site.googleMapsEmbedKey}&q=${encodeURIComponent(location.name + ', ' + location.county + ' County, Georgia')}&zoom=12` : undefined}
+                src={`https://www.google.com/maps/embed/v1/place?key=${site.googleMapsEmbedKey}&q=${encodeURIComponent(location.name + ', ' + location.county + ' County, Georgia')}&zoom=12`}
                 title={`Map of ${location.name}, GA`}
               ></iframe>
             </div>

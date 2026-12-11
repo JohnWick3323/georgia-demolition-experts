@@ -1,0 +1,194 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import CTASection from '../components/CTASection.astro';
+import ContactForm from '../components/ContactForm.astro';
+import FAQAccordion from '../components/FAQAccordion.tsx';
+import { disposalStreams, excludedDisposalMaterials, disposalFaqs } from '../data/trust';
+import { site } from '../data/site';
+
+const breadcrumbs = [{ name: 'Disposal & Recycling', url: '/disposal/' }];
+
+const pageSchema = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      name: 'Demolition Debris Disposal & Recycling in Georgia',
+      description:
+        'See how Georgia demolition crews sort and route framing debris, clean concrete, scrap steel, and land clearing biomass to EPD-permitted facilities.',
+      url: `${site.url}/disposal/`,
+      publisher: { '@id': `${site.url}/#organization` },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: disposalFaqs.map((f) => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: { '@type': 'Answer', text: f.answer },
+      })),
+    },
+  ],
+});
+---
+
+<BaseLayout
+  title="Georgia Demolition Disposal & C&D Recycling Rules"
+  rawTitle={true}
+  description="Understand where demolition debris, concrete slabs, steel frames, and woody clearing waste go in Georgia, plus prohibited materials."
+  breadcrumbs={breadcrumbs}
+  schemaOverride={pageSchema}
+>
+  <Header slot="header" />
+
+  <!-- Hero -->
+  <section class="relative bg-neutral-900 text-white pt-28 pb-16 overflow-hidden">
+    <div class="relative z-10 max-w-7xl mx-auto px-6">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-neutral-300 mb-5 font-body">
+        <a href="/" class="hover:text-white transition-colors">Home</a>
+        <span>/</span>
+        <span class="text-white font-semibold">Disposal &amp; Recycling</span>
+      </nav>
+      <div class="max-w-3xl">
+        <span class="inline-block px-3 py-1 rounded-full bg-primary-600/20 border border-primary-500/40 text-primary-300 text-xs font-semibold uppercase tracking-wider mb-4 font-heading">
+          Georgia C&amp;D Hauling &amp; Recycling
+        </span>
+        <h1 class="font-heading font-extrabold text-3xl sm:text-5xl text-white leading-tight mb-4">
+          Where Georgia Demolition Debris &amp; Concrete Actually Go
+        </h1>
+        <p class="text-base sm:text-lg text-neutral-200 font-body leading-relaxed mb-7">
+          Clean disposal protects property owners from illegal-dumping liability and surprise
+          landfill weight fees. Review our sorting streams and prohibited wastes below.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a
+            href="#disposal-quote-form"
+            class="px-6 py-3.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-heading font-bold text-sm transition-all shadow-lg"
+          >
+            Request Haul-Off Quote
+          </a>
+          <a
+            href="/costs/concrete-demolition-cost-georgia/"
+            class="px-6 py-3.5 rounded-xl border border-white/25 hover:bg-white/10 text-white font-heading font-semibold text-sm transition-colors"
+          >
+            Concrete &amp; Slab Costs →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content + Sticky Form -->
+  <section class="py-14 bg-white">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div class="lg:col-span-8 space-y-12">
+          <!-- GEO Quick Answer -->
+          <div class="bg-primary-50/70 border border-primary-100 rounded-2xl p-6 sm:p-8">
+            <h2 class="font-heading font-bold text-xl text-neutral-900 mb-3">
+              How Is Demolition Waste Disposed Of Legally in Georgia?
+            </h2>
+            <p class="text-sm sm:text-base text-neutral-700 leading-relaxed font-body">
+              Georgia demolition waste follows strict stream separation under Georgia Environmental
+              Protection Division (EPD) solid waste rules. General lumber, drywall, roofing shingles,
+              and interior finishes are hauled to EPD-permitted Construction and Demolition (C&amp;D)
+              landfills or transfer stations priced by weighed tonnage. Clean concrete, brick, and
+              uncontaminated masonry are separated from steel rebar and routed to concrete crushing
+              yards for recycled road aggregate, while mobile home chassis beams and structural steel
+              go to metal recyclers. Hazardous wastes—including regulated asbestos, bulk tires,
+              liquid fuels, and underground storage tanks—require separate specialized clearance.
+            </p>
+          </div>
+
+          <!-- 4 Material Routing Streams Table -->
+          <div>
+            <h2 class="font-heading font-bold text-2xl text-neutral-900 mb-4">
+              Four Georgia Material Streams &amp; Routing
+            </h2>
+            <div class="overflow-x-auto rounded-2xl border border-neutral-200">
+              <table class="w-full text-left border-collapse text-sm font-body">
+                <thead class="bg-neutral-900 text-white font-heading text-xs uppercase tracking-wider">
+                  <tr>
+                    <th class="px-5 py-3.5">Material Stream</th>
+                    <th class="px-5 py-3.5">Approved Facility</th>
+                    <th class="px-5 py-3.5">Quote Factor</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-neutral-200 bg-white">
+                  {disposalStreams.map((s) => (
+                    <tr class="hover:bg-neutral-50 align-top">
+                      <td class="px-5 py-4 font-semibold text-neutral-900">{s.material}</td>
+                      <td class="px-5 py-4 text-primary-700 font-medium">{s.pathway}</td>
+                      <td class="px-5 py-4 text-neutral-600">
+                        <div class="font-semibold text-neutral-800 mb-1">{s.costFactor}</div>
+                        <p class="text-xs leading-relaxed">{s.notes}</p>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Excluded Materials -->
+          <div>
+            <h2 class="font-heading font-bold text-2xl text-neutral-900 mb-4">
+              Materials Excluded from Standard C&amp;D Haul-Off
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {excludedDisposalMaterials.map((ex) => (
+                <div class="rounded-xl p-5 border border-primary-200 bg-primary-50/40">
+                  <h3 class="font-heading font-bold text-base text-neutral-900 mb-1.5">{ex.item}</h3>
+                  <p class="text-sm text-neutral-600 font-body leading-relaxed">{ex.reason}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <!-- Related Hubs -->
+          <div class="bg-neutral-900 text-white rounded-2xl p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="font-heading font-bold text-xl text-white mb-1">
+                Verify Credentials &amp; EPD Permit Rules
+              </h2>
+              <p class="text-xs sm:text-sm text-neutral-300 font-body">
+                Check GEOS 10-day asbestos triggers and Georgia contractor verification guidelines.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-3 text-xs font-heading font-semibold">
+              <a href="/permits/asbestos-neshap-georgia-epd/" class="px-4 py-2.5 rounded-lg bg-white text-neutral-900 hover:bg-neutral-100">
+                EPD Asbestos Rules →
+              </a>
+              <a href="/credentials/" class="px-4 py-2.5 rounded-lg bg-primary-600 text-white hover:bg-primary-700">
+                Credentials &amp; COI →
+              </a>
+            </div>
+          </div>
+
+          <!-- FAQs -->
+          <div>
+            <h2 class="font-heading font-bold text-2xl text-neutral-900 mb-6">
+              Debris Hauling &amp; Recycling FAQs
+            </h2>
+            <FAQAccordion faqs={[...disposalFaqs]} client:load />
+          </div>
+        </div>
+
+        <!-- Sticky Form -->
+        <aside class="lg:col-span-4">
+          <div id="disposal-quote-form" class="sticky top-28 space-y-6">
+            <ContactForm
+              title="Estimate Debris Haul-Off"
+              subtitle="Share your city, structure type, and concrete/debris estimate for exact routing pricing."
+              compact={true}
+            />
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <CTASection />
+  <Footer slot="footer" />
+</BaseLayout>
