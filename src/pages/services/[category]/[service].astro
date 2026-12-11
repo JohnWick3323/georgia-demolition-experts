@@ -33,13 +33,13 @@ const displayName = sitework?.label ?? service.name;
 const contentSections: ServiceContentSections = getContentForService(service.slug);
 
 const categoryImages: Record<string, string> = {
-  'residential-demolition': '/images/services/residential-demolition-work.webp',
-  'post-demolition': '/images/services/site-cleanup.webp',
-  'core-demolition': '/images/services/commercial-demolition-work.webp',
-  'specialized-demolition': '/images/services/industrial-demolition.webp',
-  'ancillary-demolition': '/images/services/excavator-demolition.webp',
+  'residential-demolition': '/images/service-residential-demolition.webp',
+  'post-demolition': '/images/service-post-demolition.webp',
+  'core-demolition': '/images/service-core-demolition.webp',
+  'specialized-demolition': '/images/service-specialized-demolition.webp',
+  'ancillary-demolition': '/images/service-ancillary-demolition.webp',
 };
-const contentImage = categoryImages[category.slug] || '/images/services/excavator-demolition.webp';
+const contentImage = categoryImages[category.slug] || '/images/service-residential-demolition.webp';
 
 const matchedCostGuideMap: Record<string, { label: string; href: string }> = {
   'home-demolition': { label: 'House Demolition Cost Guide & Calculator', href: '/costs/house-demolition-cost-georgia/' },
