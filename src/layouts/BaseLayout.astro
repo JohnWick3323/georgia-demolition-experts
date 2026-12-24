@@ -38,6 +38,12 @@ const siteTitle = siteTitleRaw.length > MAX_TITLE
   ? siteTitleRaw.slice(0, MAX_TITLE - 1).replace(/\s+\S*$/, '') + '…'
   : siteTitleRaw;
 
+const MAX_DESC = 158;
+const cleanDesc = (description || site.description).trim();
+const metaDescription = cleanDesc.length > MAX_DESC
+  ? cleanDesc.slice(0, MAX_DESC - 1).replace(/\s+\S*$/, '').replace(/[.,;:\-–—&]+$/, '') + '…'
+  : cleanDesc;
+
 const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
@@ -94,7 +100,7 @@ const breadcrumbSchema = breadcrumbs && breadcrumbs.length > 0 ? {
     <meta name="generator" content={Astro.generator} />
 
     <title>{siteTitle}</title>
-    <meta name="description" content={description} />
+    <meta name="description" content={metaDescription} />
     {!noindex && <link rel="canonical" href={finalCanonical} />}
 
     <!-- hreflang -->
@@ -109,7 +115,7 @@ const breadcrumbSchema = breadcrumbs && breadcrumbs.length > 0 ? {
     <meta property="og:type" content={type} />
     <meta property="og:url" content={finalCanonical} />
     <meta property="og:title" content={siteTitle} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={metaDescription} />
     <meta property="og:image" content={new URL(image, site.url).toString()} />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:locale" content="en_US" />
@@ -117,7 +123,7 @@ const breadcrumbSchema = breadcrumbs && breadcrumbs.length > 0 ? {
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={siteTitle} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:description" content={metaDescription} />
     <meta name="twitter:image" content={new URL(image, site.url).toString()} />
     <meta name="twitter:url" content={finalCanonical} />
     <meta name="robots" content={noindex ? "noindex, follow" : "index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"} />

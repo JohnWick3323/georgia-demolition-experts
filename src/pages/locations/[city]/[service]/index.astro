@@ -4,27 +4,38 @@ import Header from '../../../../components/Header.astro';
 import Footer from '../../../../components/Footer.astro';
 import CTASection from '../../../../components/CTASection.astro';
 import ContactForm from '../../../../components/ContactForm.astro';
-import { mainServices, WAVE1_PRUNED_SUBSERVICES } from '../../../../data/services';
+import { mainServices, WAVE1_PRUNED_SUBSERVICES, isProtectedCitySubservice, isProtectedTierCService } from '../../../../data/services';
 import { buildLocalParagraph, buildLocalChallenges, buildAreasServed, buildLocalFaqs } from '../../../../data/services/local-context';
 import { locations, type Location } from '../../../../data/locations';
 import { combinations } from '../../../../data/combinations';
 import { site } from '../../../../data/site';
 
 export function getStaticPaths() {
-  // 4-tier pruning by population:
-  //   A (>=50k):   main page only (no child pages)
-  //   B (10k-50k): full expansion — service pages generated
-  //   C (2k-10k):  service pages generated (no subservice)
-  //   D (<2k/CDP): main page only
-  const expandableLocations = locations.filter(
-    (loc) => (loc.population ?? 0) >= 2000 && (loc.population ?? 0) < 50000
-  );
-  return expandableLocations.flatMap(loc =>
-    mainServices.map(ms => ({
-      params: { city: loc.slug, service: ms.slug },
-      props: { location: loc, service: ms }
-    }))
-  );
+  // Wave 2 smart consolidation:
+  //   A (>=50k):   main city page only
+  //   B (10k-50k): all 5 service category pages (91 * 5 = 455)
+  //   C (2k-10k):  protected click-bearing service pages only (fitzgerald/post-demolition = 1)
+  //   D (<2k/CDP): main city page only
+  // All pruned Tier C / Tier A service URLs 301-redirect (1 hop) to /locations/:city/ via Cloudflare Pages Function.
+  const tierB = locations.filter((loc) => (loc.population ?? 0) >= 10000 && (loc.population ?? 0) < 50000);
+  const tierC = locations.filter((loc) => (loc.population ?? 0) >= 2000 && (loc.population ?? 0) < 10000);
+
+  return [
+    ...tierB.flatMap(loc =>
+      mainServices.map(ms => ({
+        params: { city: loc.slug, service: ms.slug },
+        props: { location: loc, service: ms }
+      }))
+    ),
+    ...tierC.flatMap(loc =>
+      mainServices
+        .filter(ms => isProtectedTierCService(loc.slug, ms.slug))
+        .map(ms => ({
+          params: { city: loc.slug, service: ms.slug },
+          props: { location: loc, service: ms }
+        }))
+    ),
+  ];
 }
 
 interface Props {
@@ -48,9 +59,12 @@ const title = titleFull.length > 60
   ? `${service.name} ${location.name}, GA | Georgia Demo`
   : titleFull;
 
-const description = combo
-  ? combo.uniqueIntro.slice(0, 155)
-  : `Licensed ${service.name.toLowerCase()} in ${location.name}, Georgia. ${location.county} County experts for residential, commercial, and industrial projects. Free estimates — call ${site.phone}.`;
+const rawDesc = combo
+  ? combo.uniqueIntro
+  : `Licensed ${service.name.toLowerCase()} in ${location.name}, GA (${location.county} County). Residential & commercial crews, written estimates. Call ${site.phone}.`;
+const description = rawDesc.length > 155
+  ? rawDesc.slice(0, 152).replace(/\s+\S*$/, '').replace(/[.,;:\-–—&]+$/, '') + '.'
+  : rawDesc;
 
 // Unique local paragraph (real per-city data)
 const localParagraph = buildLocalParagraph(location, service.name);
@@ -238,9 +252,11 @@ const otherServices = mainServices.filter(ms => ms.slug !== service.slug);
         Every project in {location.name} is handled by licensed, insured crews familiar with {location.county} County regulations and permit requirements.
       </p>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {service.subServices.filter(sub => !WAVE1_PRUNED_SUBSERVICES.has(sub.slug)).map(sub => (
+        {service.subServices.filter(sub => !WAVE1_PRUNED_SUBSERVICES.has(sub.slug)).map(sub => {
+          const isLocalSub = isProtectedCitySubservice(location.slug, service.slug, sub.slug);
+          return (
           <a
-            href={`/locations/${location.slug}/${service.slug}/${sub.slug}/`}
+            href={isLocalSub ? `/locations/${location.slug}/${service.slug}/${sub.slug}/` : `/services/${service.slug}/${sub.slug}/`}
             class="bg-white rounded-xl p-6 transition-all hover:-translate-y-1 group"
             style="box-shadow:0 1px 4px rgba(0,0,0,0.07)"
           >
@@ -257,11 +273,12 @@ const otherServices = mainServices.filter(ms => ms.slug !== service.slug);
               class="mt-4 flex items-center gap-1 text-sm font-semibold"
               style="color:#C41C1C; font-family:'Outfit',sans-serif"
             >
-              Learn more
+              {isLocalSub ? 'Learn more' : 'View GA service'}
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
             </span>
           </a>
-        ))}
+          );
+        })}
       </div>
     </div>
   </section>
@@ -274,18 +291,21 @@ const otherServices = mainServices.filter(ms => ms.slug !== service.slug);
         More demolition services in {location.name}
       </h2>
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {otherServices.map(ms => (
+        {otherServices.map(ms => {
+          const targetHref = hasSubservicePages ? `/locations/${location.slug}/${ms.slug}/` : `/services/${ms.slug}/`;
+          return (
           <a
-            href={`/locations/${location.slug}/${ms.slug}/`}
+            href={targetHref}
             class="rounded-xl p-4 text-sm font-semibold transition-all hover:-translate-y-0.5"
             style="background:#F5F3EF; color:#1A1A1A; font-family:'Outfit',sans-serif; box-shadow:0 1px 3px rgba(0,0,0,0.06)"
           >
             {ms.name}
             <span class="block mt-1 text-xs font-normal" style="color:#6B7280; font-family:'Inter',sans-serif">
-              {location.name}, GA
+              {hasSubservicePages ? `${location.name}, GA` : 'Georgia statewide'}
             </span>
           </a>
-        ))}
+          );
+        })}
       </div>
     </div>
   </section>

@@ -21,12 +21,13 @@ function segmentedSitemap() {
 
         const urls = pages
           .map((p) => (p.pathname ? `/${p.pathname.replace(/^\/+|\/+$/g, '')}/` : '/'))
-          .filter((p) => p !== '/404/' && p !== '/404.html/' && p !== '/500/')
+          .filter((p) => p !== '/404/' && p !== '/404.html/' && p !== '/500/' && p !== '/thank-you/')
           .sort();
 
         const groups = {
           core: [],
           services: [],
+          counties: [],
           places: [],
           matrix: [],
         };
@@ -35,6 +36,8 @@ function segmentedSitemap() {
           const full = `${siteUrl}${p}`;
           if (p.startsWith('/services/')) {
             groups.services.push(full);
+          } else if (p.startsWith('/counties/')) {
+            groups.counties.push(full);
           } else if (p.startsWith('/locations/')) {
             const segs = p.split('/').filter(Boolean);
             if (segs.length <= 2) groups.places.push(full);

@@ -6,6 +6,59 @@ export const WAVE1_PRUNED_SUBSERVICES = new Set<string>([
   'concrete-steps-removal',
 ]);
 
+// Wave 2 protected Tier B city/service/subservice URLs (35 proven click-bearing URLs from GSC 2026 + Bing history + GA4 US Organic 90d).
+// Excludes chamblee/residential-demolition/pool-removal to resolve Dunwoody cannibalization.
+export const PROTECTED_CITY_SUBSERVICES: ReadonlySet<string> = new Set<string>([
+  'calhoun/core-demolition/industrial-demolition',
+  'calhoun/residential-demolition/trailer-removal',
+  'canton/specialized-demolition/concrete-crushing-recycling',
+  'chamblee/residential-demolition/chimney-removal',
+  'covington/ancillary-demolition/land-grading',
+  'cumming/residential-demolition/concrete-removal',
+  'cumming/specialized-demolition/concrete-crushing-recycling',
+  'dallas/core-demolition/infrastructure-demolition',
+  'dallas/residential-demolition/shed-removal',
+  'decatur/residential-demolition/home-demolition',
+  'doraville/core-demolition/industrial-demolition',
+  'doraville/specialized-demolition/hydro-demolition',
+  'evans/ancillary-demolition/land-grading',
+  'evans/residential-demolition/mobile-home-removal',
+  'fairburn/specialized-demolition/concrete-crushing-recycling',
+  'fayetteville/ancillary-demolition/fire-water-restoration',
+  'gainesville/core-demolition/infrastructure-demolition',
+  'gainesville/core-demolition/residential-demolition-service',
+  'gainesville/specialized-demolition/concrete-crushing-recycling',
+  'griffin/specialized-demolition/asbestos-abatement',
+  'kennesaw/ancillary-demolition/fire-water-restoration',
+  'lilburn/residential-demolition/concrete-removal',
+  'milton/core-demolition/commercial-demolition',
+  'moultrie/ancillary-demolition/furniture-removal',
+  'norcross/post-demolition/waste-hauling-disposal',
+  'pooler/specialized-demolition/concrete-crushing-recycling',
+  'rincon/residential-demolition/concrete-removal',
+  'rincon/specialized-demolition/concrete-crushing-recycling',
+  'riverdale/specialized-demolition/silo-demolition',
+  'statesboro/ancillary-demolition/environmental-remediation',
+  'sugar-hill/specialized-demolition/concrete-crushing-recycling',
+  'suwanee/ancillary-demolition/land-grading',
+  'tifton/specialized-demolition/concrete-crushing-recycling',
+  'vidalia/specialized-demolition/asbestos-abatement',
+  'waycross/specialized-demolition/concrete-crushing-recycling',
+]);
+
+// Wave 2 protected Tier C city/service URLs (proven click-bearing).
+export const PROTECTED_TIERC_CITY_SERVICES: ReadonlySet<string> = new Set<string>([
+  'fitzgerald/post-demolition',
+]);
+
+export function isProtectedCitySubservice(city: string, service: string, subservice: string): boolean {
+  return PROTECTED_CITY_SUBSERVICES.has(`${city}/${service}/${subservice}`);
+}
+
+export function isProtectedTierCService(city: string, service: string): boolean {
+  return PROTECTED_TIERC_CITY_SERVICES.has(`${city}/${service}`);
+}
+
 export interface ServiceScopeNote {
   readonly scopeExpectation: string;
   readonly whatIsIncluded: ReadonlyArray<string>;
@@ -146,7 +199,7 @@ export const mainServices: MainService[] = [
     subServices: [
       sub("basement-removal","Basement Removal","residential-demolition","Residential Demolition and Removal",
         "Expert basement removal and excavation for Georgia homes. We safely demolish and remove basement structures, backfill, and grade the area.",
-        "Professional basement removal services in Georgia. Licensed demolition contractors for full basement teardown, concrete removal, and site restoration. Free estimates.",
+        "Basement removal services in Georgia: full teardown, concrete wall/floor removal, backfill, and site cleanup. Licensed & insured, free estimates.",
         "Basement Removal Services in Georgia",
         ["Complete structural demolition of basement walls and floors","Safe utility disconnection and permit coordination","Efficient debris removal and recycling","Proper backfill and compaction to prevent settling","Final grading and site restoration"],
         ["Free on-site assessment and permit identification","Utility disconnection coordination with local Georgia providers","Systematic structural demolition using excavators and breakers","Debris hauling to licensed Georgia disposal facilities","Backfill, compaction, and final site grading"],
@@ -201,7 +254,7 @@ export const mainServices: MainService[] = [
       ),
       sub("deck-removal","Deck Removal","residential-demolition","Residential Demolition and Removal",
         "Complete wood and composite deck removal for Georgia homes. We dismantle, remove, and dispose of decks of all sizes safely and efficiently.",
-        "Professional deck removal services in Georgia. Wood and composite deck teardown and disposal. Licensed and insured, free estimates across all Georgia counties.",
+        "Wood and composite deck removal in Georgia. Complete teardown, debris hauling, and cleanup across all 159 Georgia counties. Free estimates.",
         "Deck Removal Services in Georgia",
         ["Complete deck deconstruction including posts and footings","Safe removal of ledger board attachment from home","Wood salvage and recycling where possible","Concrete footing removal or abandonment options","Railing, stair, and pergola removal included"],
         ["Assessment of deck size, material, and attachment method","Removal of railings, stairs, and upper structures","Decking board and joist removal","Post and beam dismantling","Footing removal and site cleanup"],
@@ -386,7 +439,7 @@ export const mainServices: MainService[] = [
     subServices: [
       sub("building-demolition","Building Demolition","core-demolition","Core Demolition",
         "Complete building demolition for Georgia commercial, institutional, and residential structures. Safe teardown of any building type or size.",
-        "Building demolition services in Georgia. Commercial, institutional, and residential structures safely demolished. Licensed and insured, free estimates statewide.",
+        "Building demolition in Georgia for commercial, institutional, and residential structures. Licensed & insured crews, free estimates statewide.",
         "Building Demolition Services in Georgia",
         ["All building types: wood frame, masonry, steel, concrete","Pre-demolition hazardous material survey and abatement","Utility disconnection coordination statewide","Material recycling and responsible disposal","Erosion control and site restoration"],
         ["Pre-demolition survey and permit acquisition","Utility disconnection and hazardous material abatement","Structural assessment and demolition sequence planning","Systematic building demolition using appropriate equipment","Debris removal, site grading, and erosion control"],
@@ -440,8 +493,8 @@ export const mainServices: MainService[] = [
         "Georgia has specific programs for industrial brownfield redevelopment. The Georgia EPD's Hazardous Site Response Program (HSRP) and Voluntary Remediation Program (VRP) provide pathways for addressing contaminated industrial sites and achieving regulatory closure. Georgia's Brownfield Redevelopment Program offers tax incentives for redevelopment of certified brownfield sites. Counties including Richmond, Muscogee, Bibb, Floyd, and Troup have active industrial brownfield programs in coordination with development authorities."
       ),
       sub("infrastructure-demolition","Infrastructure Demolition","core-demolition","Core Demolition",
-        "Expert infrastructure demolition for Georgia's aging public and private infrastructure. Utility structures, towers, and civil infrastructure safely demolished.",
-        "Infrastructure demolition services in Georgia. Utility structures, towers, pipelines, and civil infrastructure removal. Licensed for Georgia public works projects.",
+        "Infrastructure demolition for Georgia public and private sites. Utility structures, towers, and civil elements safely removed.",
+        "Infrastructure demolition in Georgia: utility structures, towers, pipelines, and civil removal for public & private projects. Free estimates.",
         "Infrastructure Demolition in Georgia",
         ["Water tower and elevated tank demolition","Power line structure and tower removal","Pipeline and utility structure demolition","Underground structure removal","Full safety and environmental compliance"],
         ["Safety assessment and access planning","Utility decommissioning coordination","Permit acquisition from relevant Georgia authorities","Systematic structure demolition and component recycling","Site restoration and environmental documentation"],
@@ -454,7 +507,7 @@ export const mainServices: MainService[] = [
         "Core residential demolition services for Georgia homeowners and developers. Complete home and structure teardown by licensed Georgia contractors.",
         "Residential demolition services in Georgia. Full home teardown and structure removal by licensed, insured contractors. Free estimates statewide.",
         "Residential Demolition Contractors in Georgia",
-        ["Full home and structure demolition","Pre-demolition hazardous material inspection","All Georgia county permit handling","Complete debris removal and recycling","Ready-to-build lot preparation"],
+        ["Full home and structure demolition","Pre-demolition hazardous material inspection","Georgia county permit & utility checklist","Complete debris removal and recycling","Ready-to-build lot preparation"],
         ["Hazardous material survey and abatement if needed","Permit acquisition with county building department","Utility disconnection with Georgia providers","Complete structure demolition","Debris removal and site grading"],
         [{question:"What residential structures do you demolish?",answer:"We demolish single-family homes, duplexes, townhomes, apartments, manufactured housing, and all other residential structures across Georgia."},{question:"How do you protect neighboring properties during demolition?",answer:"We install perimeter fencing, dust control measures, and debris containment systems to protect neighboring Georgia properties during all residential demolition projects."},{question:"How far in advance do you need to schedule demolition?",answer:"We typically need 2–4 weeks from contract to demolition start for permit acquisition and utility disconnections. Rush projects can sometimes be accommodated for an additional fee."},{question:"Can demolition be coordinated with a new construction start date?",answer:"Yes. We regularly coordinate demolition completion dates with new home builders across Georgia to enable a seamless transition from demolition to construction."}],
         "Residential demolition is a foundational service at Georgia Demolition & Removal, forming the starting point for thousands of Georgia home renovations, rebuilds, and new development projects every year. Whether a homeowner in Cobb County is tearing down an aging bungalow to build their dream home, a developer in Forsyth County is clearing older houses for a new subdivision, or a municipality in middle Georgia is removing blighted structures from a neighborhood improvement program, Georgia Demolition & Removal delivers professional, compliant residential demolition services.",
@@ -462,8 +515,8 @@ export const mainServices: MainService[] = [
         "Residential demolition regulations vary significantly across Georgia's 576 Cities. Metro Atlanta counties including Fulton, DeKalb, Cobb, Gwinnett, and Cherokee have detailed permitting requirements, mandatory asbestos surveys, and strict erosion control requirements. Smaller rural Georgia counties often have simpler processes, though state EPD regulations apply uniformly across all counties. For residential demolition in Georgia's historic districts—including Savannah's landmark historic district, Atlanta neighborhood historic designations, and historic areas in Augusta, Macon, and Columbus—additional approvals may be required."
       ),
       sub("selective-demolition","Selective Demolition","core-demolition","Core Demolition",
-        "Precise selective demolition for Georgia renovation projects. Interior walls, floors, ceilings, and structural elements removed without damaging surrounding areas.",
-        "Selective demolition services in Georgia. Interior walls, floors, and structural elements removed with precision. Free estimates for renovation projects statewide.",
+        "Selective demolition for Georgia renovations: interior walls, floors, ceilings, and structural removal with surrounding areas protected.",
+        "Selective demolition in Georgia: interior walls, floors, and structural elements removed with precision for renovation projects. Free estimates.",
         "Selective Demolition Services in Georgia",
         ["Interior wall and partition removal","Flooring and ceiling demolition","Structural element selective removal","Dust containment and protection of active areas","Coordination with renovation contractors"],
         ["Review architectural plans and mark demolition boundaries","Install dust barriers and protective containment","Disconnect electrical, plumbing, and HVAC within demolition zone","Selective removal using hand tools and compact equipment","Debris removal and area preparation for renovation"],
@@ -506,7 +559,7 @@ export const mainServices: MainService[] = [
       ),
       sub("historical-architectural-demolition","Historical & Architectural Demolition","specialized-demolition","Specialized Demolition",
         "Sensitive demolition services for Georgia historic and architecturally significant buildings. Documentation, salvage, and careful deconstruction.",
-        "Historical and architectural demolition in Georgia. Sensitive deconstruction, salvage, and documentation for historic structures. Serving all Georgia counties.",
+        "Historical & architectural demolition in Georgia: careful deconstruction, salvage, and documentation across all 159 counties. Free estimates.",
         "Historical & Architectural Demolition in Georgia",
         ["Pre-demolition historic documentation photography","Architectural salvage of significant features","Coordination with Georgia SHPO","Careful deconstruction to preserve salvageable materials","Historic district compliance management"],
         ["Historic significance assessment with preservation professional","Coordination with Georgia SHPO and local preservation authorities","Pre-demolition documentation photography and measurement","Salvage of significant architectural elements","Careful structure removal respecting adjacent historic context"],
@@ -550,7 +603,7 @@ export const mainServices: MainService[] = [
       ),
       sub("underwater-demolition","Underwater Demolition","specialized-demolition","Specialized Demolition",
         "Specialized underwater demolition for Georgia waterfront and marine structures. Dock pilings, bridge footings, and underwater concrete structures removed.",
-        "Underwater demolition services in Georgia. Dock pilings, bridge footings, and marine structure removal. Licensed for Georgia coastal and inland waterway projects.",
+        "Underwater demolition in Georgia: dock pilings, bridge footings, and marine structure removal for coastal and inland waterways.",
         "Underwater Demolition in Georgia",
         ["Dock piling and substructure removal","Bridge footing and underwater concrete demolition","Commercial diving crews certified for demolition","Debris containment to protect Georgia waterways","Army Corps of Engineers permit coordination"],
         ["Environmental assessment and permit acquisition","Diving survey and demolition planning","Equipment mobilization including barge if needed","Underwater cutting and breaking with licensed divers","Debris recovery and proper disposal"],
@@ -570,8 +623,8 @@ export const mainServices: MainService[] = [
     image: "/images/service-ancillary-demolition.webp",
     subServices: [
       sub("environmental-remediation","Environmental Remediation","ancillary-demolition","Ancillary Demolition",
-        "Environmental remediation services coordinated with demolition for Georgia contaminated properties. Soil, groundwater, and building material contamination addressed.",
-        "Environmental remediation services in Georgia for contaminated demolition sites. Soil and groundwater cleanup coordinated with demolition. Licensed, free estimates.",
+        "Environmental remediation coordinated with demolition for Georgia properties: soil, groundwater, and regulated material cleanup.",
+        "Environmental remediation in Georgia for demolition sites. Soil and groundwater cleanup coordinated with licensed crews. Free estimates.",
         "Environmental Remediation in Georgia",
         ["Phase I and Phase II environmental site assessments","Soil excavation and off-site disposal","Groundwater treatment coordination","Georgia EPD voluntary cleanup program participation","Regulatory closure documentation"],
         ["Phase I ESA to identify recognized environmental conditions","Phase II sampling and laboratory analysis","Remediation action plan development","Contaminated soil excavation and disposal","Regulatory closure with Georgia EPD"],
@@ -582,7 +635,7 @@ export const mainServices: MainService[] = [
       ),
       sub("excavation-services","Excavation Services","ancillary-demolition","Ancillary Demolition",
         "Professional excavation services for Georgia demolition and construction projects. Foundation digging, utility trenching, and bulk earth moving.",
-        "Excavation services in Georgia. Foundation excavation, utility trenching, and bulk earth moving for demolition and construction projects. Free estimates statewide.",
+        "Excavation services in Georgia: foundation digging, utility trenching, and bulk earth moving for demolition and construction. Free estimates.",
         "Excavation Services in Georgia",
         ["Building foundation excavation","Utility trench excavation","Bulk earth moving and grading","Rock excavation with blasting or hydraulic hammer","811 Georgia utility locate coordination"],
         ["Call 811 for Georgia utility locates","Equipment setup and site access establishment","Excavation to specified depths and dimensions","Spoil management and hauling","Erosion control and shoring as required"],
@@ -593,7 +646,7 @@ export const mainServices: MainService[] = [
       ),
       sub("fire-water-restoration","Fire & Water Damage Restoration","ancillary-demolition","Ancillary Demolition",
         "Post-fire and water damage demolition and debris removal for Georgia properties. Rapid response to clear damaged structures and prepare for restoration.",
-        "Fire and water damage demolition and cleanup in Georgia. Emergency structure removal after fire, flood, or storm damage. Free estimates, rapid response statewide.",
+        "Fire and water damage demolition and cleanup in Georgia. Emergency structure removal after fire, flood, or storm damage. Free estimates.",
         "Fire & Water Damage Restoration Demolition in Georgia",
         ["Emergency demolition response for fire-damaged structures","Water-damaged material removal and drying preparation","Mold-affected structure demolition","Coordination with insurance adjusters","Rapid mobilization across all Georgia counties"],
         ["Safety assessment of damaged structure","Coordinate with Georgia insurance adjuster and restoration contractor","Selective or complete demolition of damaged areas","Debris removal and site cleaning","Prepare structure or lot for restoration or rebuilding"],
@@ -614,7 +667,7 @@ export const mainServices: MainService[] = [
         "In Georgia, mattresses require disposal at certified facilities and cannot go to standard landfills without processing in many jurisdictions. Metro Atlanta counties have several mattress recycling facilities that accept used mattresses for foam and fiber recycling. Electronics mixed in with furniture during Georgia estate cleanouts must be separated for certified e-waste recycling per Georgia law. Our team handles these specialized disposal requirements as part of our standard furniture removal service, ensuring Georgia property owners and estate executors don't face regulatory problems."
       ),
       sub("land-grading","Land Grading","ancillary-demolition","Ancillary Demolition",
-        "Professional land grading services for Georgia residential and commercial properties. Rough and finish grading for drainage, building pads, and site preparation.",
+        "Professional land grading for Georgia residential and commercial lots. Rough and finish grading for drainage, pads, and site prep.",
         "Land grading services in Georgia. Rough and finish grading for building pads, drainage, and site preparation. Licensed contractors, free estimates statewide.",
         "Land Grading Services in Georgia",
         ["Rough grading for development pads","Finish grading for drainage and landscaping","Cut and fill earthwork","Georgia EPD stormwater compliance","Grade laser and GPS-guided precision grading"],

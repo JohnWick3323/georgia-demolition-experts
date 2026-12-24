@@ -1,0 +1,330 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import CTASection from '../../components/CTASection.astro';
+import ContactForm from '../../components/ContactForm.astro';
+import { countyHubs, type CountyHub } from '../../data/counties';
+import { mainServices } from '../../data/services';
+import { site } from '../../data/site';
+
+export function getStaticPaths() {
+  return countyHubs.map((county) => ({
+    params: { slug: county.slug },
+    props: { county },
+  }));
+}
+
+interface Props {
+  county: CountyHub;
+}
+
+const { county } = Astro.props;
+
+const neighboringCounties = countyHubs
+  .filter((c) => c.region === county.region && c.slug !== county.slug)
+  .slice(0, 8);
+
+const breadcrumbs = [
+  { name: 'Counties', url: '/counties/' },
+  { name: `${county.displayName}, GA`, url: `/counties/${county.slug}/` },
+];
+
+const countyTitleFull = `${county.displayName}, GA Demolition & Site Clearing`;
+const countyTitle = countyTitleFull.length <= 60
+  ? countyTitleFull
+  : `${county.displayName}, GA Demolition & Clearing`.length <= 60
+    ? `${county.displayName}, GA Demolition & Clearing`
+    : `${county.displayName}, GA Demolition`;
+
+const countyFaqs = [
+  {
+    question: `Which cities and communities do you serve in ${county.displayName}, GA?`,
+    answer: `We cover ${county.cities.map((c) => c.name).join(', ')}${county.cities.length > 1 ? ' and surrounding unincorporated parcels' : ' and surrounding parcels'} throughout ${county.displayName}, Georgia.`,
+  },
+  {
+    question: `Which Georgia EPD district covers ${county.displayName}?`,
+    answer: `${county.displayName} falls under Georgia EPD's ${county.epdDistrict} region. Commercial, institutional, and multi-unit demolitions require a certified asbestos inspection and 10-working-day GEOS filing under NESHAP rules.`,
+  },
+  {
+    question: `Do I need utility locates before excavation or demolition in ${county.displayName}?`,
+    answer: `Yes. Under the Georgia Utility Facility Protection Act (O.C.G.A. § 25-9), mechanized digging, pool removal, and stump grubbing require a Georgia 811 ticket at least 2 full business days before work starts. Active electric, gas, and water meters must also be formally disconnected before wrecking.`,
+  },
+  {
+    question: `How do stream buffers and erosion rules apply in ${county.displayName}?`,
+    answer: county.hasTroutWatershedNote
+      ? `In ${county.region}, projects disturbing 1.0+ acre require NPDES/LDA erosion controls under O.C.G.A. § 12-7-1, and work near state waters must observe 25-ft standard buffers or 50-ft undisturbed buffers along designated cold-water trout streams.`
+      : `Projects disturbing 1.0+ acre require NPDES/LDA erosion controls under O.C.G.A. § 12-7-1, and grading or demolition near creeks, ponds, or drainage ways must respect Georgia's 25-ft undisturbed state water buffer.`,
+  },
+];
+
+const pageSchema = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Service",
+      "name": `Demolition & Site Clearing in ${county.displayName}, GA`,
+      "description": county.metaDescription,
+      "url": `${site.url}/counties/${county.slug}/`,
+      "provider": { "@id": `${site.url}/#organization` },
+      "areaServed": {
+        "@type": "AdministrativeArea",
+        "name": `${county.displayName}, Georgia`,
+      },
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": countyFaqs.map((faq) => ({
+        "@type": "Question",
+        "name": faq.question,
+        "acceptedAnswer": { "@type": "Answer", "text": faq.answer },
+      })),
+    },
+  ],
+});
+---
+
+<BaseLayout
+  title={countyTitle}
+  description={county.metaDescription}
+  breadcrumbs={breadcrumbs}
+  schemaOverride={pageSchema}
+  rawTitle={true}
+>
+  <Header slot="header" />
+
+  <!-- Hero -->
+  <section class="relative text-white" aria-label={`Demolition and site clearing in ${county.displayName}, Georgia`} style="background:linear-gradient(rgba(0,0,0,0.74),rgba(0,0,0,0.64)), url('/images/hero-areas.webp') center/cover no-repeat; padding-top:120px; padding-bottom:72px">
+    <div class="max-w-7xl mx-auto px-6">
+      <nav class="mb-6" aria-label="Breadcrumb">
+        <ol class="flex items-center gap-2 text-xs flex-wrap" style="color:rgba(255,255,255,0.65)">
+          <li><a href="/" class="hover:text-white transition-colors">Home</a></li>
+          <li style="color:rgba(255,255,255,0.4)">/</li>
+          <li><a href="/counties/" class="hover:text-white transition-colors">Counties</a></li>
+          <li style="color:rgba(255,255,255,0.4)">/</li>
+          <li style="color:rgba(255,255,255,0.9)">{county.displayName}, GA</li>
+        </ol>
+      </nav>
+
+      <div class="max-w-3xl">
+        <div class="inline-flex flex-wrap items-center gap-2 mb-4">
+          <span class="text-xs font-semibold px-3 py-1.5 rounded-full font-heading" style="background:#C41C1C; color:white">
+            {county.region} · {county.epdDistrict}
+          </span>
+          {county.isCoastalCRD && (
+            <span class="text-xs font-semibold px-3 py-1.5 rounded-full font-heading bg-blue-600 text-white">
+              Coastal CRD Zone
+            </span>
+          )}
+        </div>
+
+        <h1 class="font-bold text-white mb-5 font-heading" style="font-size:clamp(2rem,4.5vw,3.1rem); line-height:1.15">
+          Demolition &amp; Site Clearing in {county.displayName}, GA
+        </h1>
+        <p class="text-lg mb-8 font-body" style="color:rgba(255,255,255,0.84); max-width:640px; line-height:1.7">
+          Serving {county.primaryCity.name} and {county.cities.length === 1 ? 'surrounding parcels' : `${county.cities.length} communities`} across {county.displayName} with residential teardown, commercial demolition, land clearing, and excavation scopes backed by written estimates.
+        </p>
+        <div class="flex flex-wrap gap-4">
+          <a href="/contact/" class="bg-primary-600 hover:bg-primary-700 text-white px-8 py-4 rounded-lg font-semibold font-heading transition-all shadow-lg hover:-translate-y-0.5">
+            Request Free Estimate
+          </a>
+          <a href={`tel:${site.phoneRaw}`} class="border-2 border-white text-white px-8 py-4 rounded-lg font-semibold font-heading flex items-center gap-2 transition-all hover:bg-white hover:text-neutral-900">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            {site.phone}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <section class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+
+        <!-- Left Column -->
+        <div class="lg:col-span-2 space-y-12">
+
+          <!-- Cities & Communities Served -->
+          <div>
+            <h2 class="font-bold mb-3 font-heading" style="font-size:1.75rem; color:#1A1A1A">
+              Cities &amp; Communities Served in {county.displayName}
+            </h2>
+            <p class="text-sm mb-6 font-body text-neutral-600">
+              Select a community below for localized demolition details, soil notes, and project checklists.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+              {county.cities.map((city) => (
+                <a href={`/locations/${city.slug}/`} class="group p-4 rounded-xl border border-neutral-200 hover:border-primary-500 hover:bg-primary-50 transition-all">
+                  <div class="font-heading font-bold text-sm text-neutral-900 group-hover:text-primary-700">{city.name}, GA</div>
+                  <div class="text-xs text-neutral-500 font-body mt-1">
+                    {city.population ? `Pop. ~${city.population.toLocaleString('en-US')}` : county.displayName}
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <!-- Georgia Regulatory & Site Conditions -->
+          <div>
+            <h2 class="font-bold mb-5 font-heading" style="font-size:1.75rem; color:#1A1A1A">
+              Georgia Regulatory &amp; Site Conditions for {county.displayName}
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="p-5 rounded-xl border border-neutral-200 bg-neutral-50">
+                <p class="text-xs font-bold uppercase tracking-wider text-primary-700 font-heading mb-1.5">Georgia EPD District</p>
+                <p class="font-heading font-bold text-neutral-900 mb-2">{county.epdDistrict}</p>
+                <p class="text-xs text-neutral-600 font-body leading-relaxed mb-3">
+                  Regulated commercial, institutional, and multi-unit demolitions require a certified asbestos inspection and 10-working-day GEOS filing prior to wrecking.
+                </p>
+                <a href="/permits/asbestos-neshap-georgia-epd/" class="text-xs font-semibold text-primary-600 hover:underline font-heading">EPD Asbestos &amp; GEOS guide →</a>
+              </div>
+
+              <div class="p-5 rounded-xl border border-neutral-200 bg-neutral-50">
+                <p class="text-xs font-bold uppercase tracking-wider text-primary-700 font-heading mb-1.5">Utility Locate Window</p>
+                <p class="font-heading font-bold text-neutral-900 mb-2">Georgia 811 (O.C.G.A. § 25-9)</p>
+                <p class="text-xs text-neutral-600 font-body leading-relaxed mb-3">
+                  Mechanized excavation, pool removal, and stump grubbing require a Georgia 811 ticket at least 2 full business days before digging. Active meters require separate provider disconnects.
+                </p>
+                <a href="/permits/georgia-811-utility-locate/" class="text-xs font-semibold text-primary-600 hover:underline font-heading">Georgia 811 rules →</a>
+              </div>
+
+              <div class="p-5 rounded-xl border border-neutral-200 bg-neutral-50 sm:col-span-2">
+                <p class="text-xs font-bold uppercase tracking-wider text-primary-700 font-heading mb-1.5">Erosion &amp; Stream Buffer Guidance</p>
+                <p class="text-sm text-neutral-700 font-body leading-relaxed mb-3">
+                  {county.waterNote}
+                </p>
+                <div class="flex flex-wrap gap-4 text-xs font-heading">
+                  <a href="/permits/georgia-erosion-sediment-control/" class="font-semibold text-primary-600 hover:underline">Erosion &amp; buffer thresholds →</a>
+                  <a href="/permits/septic-abandonment-coastal-permits-georgia/" class="font-semibold text-primary-600 hover:underline">DPH septic abandonment rules →</a>
+                </div>
+              </div>
+
+              {county.isCoastalCRD && (
+                <div class="p-5 rounded-xl border border-blue-200 bg-blue-50 sm:col-span-2">
+                  <p class="text-xs font-bold uppercase tracking-wider text-blue-800 font-heading mb-1.5">Coastal Georgia CRD Permit Zone</p>
+                  <p class="text-sm text-blue-900 font-body leading-relaxed mb-3">
+                    {county.displayName} is one of Georgia's 11 coastal counties under Georgia DNR Coastal Resources Division (CRD) jurisdiction. Parcels near tidal marshlands, hammocks, or shorefronts may require additional state coastal review alongside local municipal demolition permits.
+                  </p>
+                  <a href="/permits/septic-abandonment-coastal-permits-georgia/" class="text-xs font-semibold text-blue-700 hover:underline font-heading">View Coastal CRD &amp; septic guide →</a>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <!-- Local Soil & Landmarks -->
+          {(county.soilProfiles.length > 0 || county.landmarks.length > 0) && (
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {county.soilProfiles.length > 0 && (
+                <div class="p-6 rounded-xl" style="background:#F5F3EF">
+                  <h3 class="font-bold font-heading text-neutral-900 mb-3">Reported Soil Conditions</h3>
+                  <ul class="space-y-2">
+                    {county.soilProfiles.map((soil) => (
+                      <li class="text-sm font-body text-neutral-700 flex items-start gap-2">
+                        <span class="text-primary-600 font-bold mt-0.5">•</span>
+                        <span>{soil}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p class="text-xs text-neutral-500 font-body mt-3">Soil type informs excavation methods, backfill planning, and haul-off estimates.</p>
+                </div>
+              )}
+
+              {county.landmarks.length > 0 && (
+                <div class="p-6 rounded-xl" style="background:#F5F3EF">
+                  <h3 class="font-bold font-heading text-neutral-900 mb-3">Notable {county.displayName} Areas</h3>
+                  <div class="flex flex-wrap gap-2">
+                    {county.landmarks.map((lm) => (
+                      <span class="px-3 py-1 text-xs rounded-full bg-white border border-neutral-200 text-neutral-700 font-body">{lm}</span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          <!-- Core Services -->
+          <div>
+            <h2 class="font-bold mb-5 font-heading" style="font-size:1.75rem; color:#1A1A1A">
+              Core Services Available in {county.displayName}
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+              {mainServices.map((cat) => (
+                <a href={`/services/${cat.slug}/`} class="group p-5 rounded-xl border border-neutral-200 hover:border-primary-500 transition-all bg-white">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <h3 class="font-heading font-bold text-sm text-neutral-900 group-hover:text-primary-700">{cat.name}</h3>
+                    <span class="text-primary-600 text-xs font-heading font-semibold shrink-0">Explore →</span>
+                  </div>
+                  <p class="text-xs text-neutral-600 font-body leading-relaxed">{cat.description}</p>
+                </a>
+              ))}
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <a href="/services/specialized-demolition/site-clearing-land-preparation/" class="px-4 py-2 rounded-lg text-xs font-semibold font-heading bg-primary-50 text-primary-700 hover:bg-primary-100 transition-colors">Land Clearing &amp; Site Prep →</a>
+              <a href="/services/ancillary-demolition/excavation-services/" class="px-4 py-2 rounded-lg text-xs font-semibold font-heading bg-primary-50 text-primary-700 hover:bg-primary-100 transition-colors">Excavation Services →</a>
+              <a href="/costs/" class="px-4 py-2 rounded-lg text-xs font-semibold font-heading bg-neutral-100 text-neutral-800 hover:bg-neutral-200 transition-colors">Cost Calculator →</a>
+              <a href="/credentials/" class="px-4 py-2 rounded-lg text-xs font-semibold font-heading bg-neutral-100 text-neutral-800 hover:bg-neutral-200 transition-colors">Credentials &amp; COI →</a>
+              <a href="/disposal/" class="px-4 py-2 rounded-lg text-xs font-semibold font-heading bg-neutral-100 text-neutral-800 hover:bg-neutral-200 transition-colors">C&amp;D Disposal &amp; Recycling →</a>
+            </div>
+          </div>
+
+          <!-- FAQs -->
+          <div>
+            <h2 class="font-bold mb-6 font-heading" style="font-size:1.5rem; color:#1A1A1A">
+              {county.displayName} Demolition FAQs
+            </h2>
+            <div class="space-y-4">
+              {countyFaqs.map((faq) => (
+                <details class="group rounded-xl" style="border:1px solid #E5E7EB">
+                  <summary class="cursor-pointer p-4 font-semibold text-sm font-heading flex items-center justify-between" style="color:#1A1A1A">
+                    {faq.question}
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C41C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 ml-2 transition-transform group-open:rotate-180"><path d="m6 9 6 6 6-6"/></svg>
+                  </summary>
+                  <div class="px-4 pb-4">
+                    <p class="text-sm font-body leading-relaxed" style="color:#4B5563">{faq.answer}</p>
+                  </div>
+                </details>
+              ))}
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Sidebar -->
+        <div class="space-y-6">
+          <div class="sticky top-28 space-y-6">
+            <ContactForm
+              title={`Free Estimate — ${county.displayName}`}
+              subtitle={`Serving ${county.primaryCity.name} and all of ${county.displayName}, GA. We respond within 1 business day.`}
+              compact={true}
+            />
+
+            {neighboringCounties.length > 0 && (
+              <div class="rounded-2xl p-6 bg-white" style="border:1px solid #E5E7EB">
+                <h3 class="font-semibold mb-4 text-sm font-heading text-neutral-900">
+                  Other {county.region} Counties
+                </h3>
+                <ul class="space-y-2">
+                  {neighboringCounties.map((nc) => (
+                    <li>
+                      <a href={`/counties/${nc.slug}/`} class="flex items-center justify-between text-sm text-neutral-600 hover:text-primary-700 font-body">
+                        <span>{nc.displayName}, GA</span>
+                        <span class="text-primary-600 text-xs">→</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <a href="/counties/" class="block text-center mt-4 pt-3 border-t border-neutral-100 text-xs font-semibold font-heading text-primary-600 hover:underline">
+                  View all 159 Georgia counties →
+                </a>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CTASection heading={`Need Demolition or Sitework in ${county.displayName}?`} subtext={`Written estimates covering scope, Georgia 811 locates, and EPD disposal terms across ${county.displayName}, GA.`} />
+  <Footer slot="footer" />
+</BaseLayout>

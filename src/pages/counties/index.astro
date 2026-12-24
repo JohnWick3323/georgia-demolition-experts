@@ -1,0 +1,125 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import CTASection from '../../components/CTASection.astro';
+import { countyHubs } from '../../data/counties';
+import { site } from '../../data/site';
+
+const grouped = countyHubs.reduce<Record<string, typeof countyHubs[number][]>>((acc, county) => {
+  if (!acc[county.region]) acc[county.region] = [];
+  acc[county.region].push(county);
+  return acc;
+}, {});
+
+const sortedRegions = Object.entries(grouped).sort(([a], [b]) => a.localeCompare(b));
+
+const breadcrumbs = [
+  { name: 'Counties', url: '/counties/' }
+];
+---
+
+<BaseLayout
+  title="All 159 Georgia Counties | Demolition Service Areas"
+  description="Browse demolition, land clearing, and excavation hubs for all 159 Georgia counties. Regional EPD districts, utility rules, and communities served."
+  breadcrumbs={breadcrumbs}
+>
+  <Header slot="header" />
+
+  <!-- Hero -->
+  <section class="relative text-white pt-32 pb-16" aria-label="All 159 Georgia county demolition hubs" style="background:linear-gradient(rgba(0,0,0,0.75),rgba(0,0,0,0.72)),url('/images/hero-areas.webp') center/cover no-repeat; background-color:#1a0a0a">
+    <div class="container mx-auto px-4 max-w-7xl text-center">
+      <nav class="flex justify-center mb-6" aria-label="Breadcrumb">
+        <ol class="flex items-center gap-2 text-xs" style="color:rgba(255,255,255,0.65)">
+          <li><a href="/" class="hover:text-white transition-colors">Home</a></li>
+          <li style="color:rgba(255,255,255,0.4)">/</li>
+          <li style="color:rgba(255,255,255,0.9)">Georgia Counties</li>
+        </ol>
+      </nav>
+      <h1 class="text-4xl md:text-5xl font-bold uppercase tracking-wide mb-4 font-heading">All 159 Georgia Counties</h1>
+      <p class="text-lg md:text-xl text-neutral-300 max-w-3xl mx-auto font-body">
+        Explore county-level demolition, land clearing, and excavation guidance across Georgia—organized by EPD district, local soil profiles, and communities served.
+      </p>
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
+        <a href="/contact/" class="bg-primary-600 hover:bg-primary-700 text-white font-bold px-7 py-3.5 rounded-lg font-heading transition-all shadow-lg">
+          Request Free Estimate
+        </a>
+        <a href="/locations/" class="border border-white/40 hover:bg-white hover:text-neutral-900 text-white font-bold px-7 py-3.5 rounded-lg font-heading transition-all">
+          Browse by City (576)
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Regional Overview Stats -->
+  <section class="py-10 border-b border-neutral-200" style="background:#F5F3EF">
+    <div class="container mx-auto px-4 max-w-7xl">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+        <div>
+          <div class="text-3xl font-bold font-heading" style="color:#C41C1C">159</div>
+          <div class="text-xs text-neutral-600 font-body mt-1">Georgia Counties</div>
+        </div>
+        <div>
+          <div class="text-3xl font-bold font-heading" style="color:#1A1A1A">576</div>
+          <div class="text-xs text-neutral-600 font-body mt-1">Cities &amp; Communities</div>
+        </div>
+        <div>
+          <div class="text-3xl font-bold font-heading" style="color:#1A1A1A">11</div>
+          <div class="text-xs text-neutral-600 font-body mt-1">Coastal CRD Counties</div>
+        </div>
+        <div>
+          <div class="text-3xl font-bold font-heading" style="color:#1A1A1A">{site.phone}</div>
+          <div class="text-xs text-neutral-600 font-body mt-1">Statewide Scheduling</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Counties Grid by Region -->
+  <section class="py-16 bg-white">
+    <div class="container mx-auto px-4 max-w-7xl">
+      <div class="space-y-12">
+        {sortedRegions.map(([region, counties]) => (
+          <div>
+            <div class="flex flex-wrap items-baseline justify-between gap-2 mb-6 pb-3 border-b border-neutral-200">
+              <h2 class="text-2xl font-bold uppercase tracking-wide text-primary-700 font-heading">{region}</h2>
+              <span class="text-xs font-semibold text-neutral-500 font-heading">{counties.length} {counties.length === 1 ? 'County' : 'Counties'}</span>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+              {counties.map(county => (
+                <a href={`/counties/${county.slug}/`} class="group p-4 rounded-lg border border-neutral-200 hover:border-primary-500 hover:bg-primary-50 transition-all">
+                  <div class="font-heading font-bold text-sm text-neutral-900 group-hover:text-primary-700 transition-colors">{county.displayName}</div>
+                  <div class="text-xs text-neutral-500 mt-1 font-body">
+                    {county.primaryCity.name} · {county.cities.length} {county.cities.length === 1 ? 'area' : 'areas'}
+                  </div>
+                  {county.isCoastalCRD && (
+                    <span class="inline-block mt-2 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-heading">Coastal CRD</span>
+                  )}
+                </a>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Regulatory Guides Strip -->
+  <section class="py-12" style="background:#F5F3EF">
+    <div class="container mx-auto px-4 max-w-5xl text-center">
+      <h2 class="text-2xl md:text-3xl font-bold mb-3 font-heading text-neutral-900">Plan Your Georgia Demolition Project</h2>
+      <p class="text-neutral-600 mb-6 font-body max-w-2xl mx-auto">
+        Review statewide compliance timelines and budgeting brackets before scheduling your walkthrough.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a href="/costs/" class="px-5 py-2.5 rounded-lg bg-white border border-neutral-200 text-sm font-semibold font-heading text-neutral-900 hover:border-primary-500 hover:text-primary-700 transition-colors">Cost Calculator →</a>
+        <a href="/permits/" class="px-5 py-2.5 rounded-lg bg-white border border-neutral-200 text-sm font-semibold font-heading text-neutral-900 hover:border-primary-500 hover:text-primary-700 transition-colors">Georgia Permits Guide →</a>
+        <a href="/credentials/" class="px-5 py-2.5 rounded-lg bg-white border border-neutral-200 text-sm font-semibold font-heading text-neutral-900 hover:border-primary-500 hover:text-primary-700 transition-colors">Credentials &amp; COI →</a>
+        <a href="/disposal/" class="px-5 py-2.5 rounded-lg bg-white border border-neutral-200 text-sm font-semibold font-heading text-neutral-900 hover:border-primary-500 hover:text-primary-700 transition-colors">Disposal &amp; Recycling →</a>
+      </div>
+    </div>
+  </section>
+
+  <CTASection />
+  <Footer slot="footer" />
+</BaseLayout>

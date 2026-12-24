@@ -6,7 +6,8 @@ import CTASection from '../../components/CTASection.astro';
 import ContactForm from '../../components/ContactForm.astro';
 import { Image } from 'astro:assets';
 import { locations, type Location } from '../../data/locations';
-import { mainServices, WAVE1_PRUNED_SUBSERVICES } from '../../data/services';
+import { mainServices, WAVE1_PRUNED_SUBSERVICES, isProtectedCitySubservice, isProtectedTierCService } from '../../data/services';
+import { countySlug } from '../../data/counties';
 import { site } from '../../data/site';
 import { demolitionNews } from '../../data/demolitionNews';
 
@@ -28,15 +29,16 @@ const nearbyCities = locations
   .filter(loc => loc.region === location.region && loc.slug !== location.slug)
   .slice(0, 6);
 
-// 4-tier pruning by population:
+// Wave 2 smart consolidation by population:
 //   A (>=50k):   main page only — MONEY PAGES get deep inline content
-//   B (10k-50k): full — service + subservice pages
-//   C (2k-10k):  service pages only (no subservice)
-//   D (<2k/CDP): main page only
+//   B (10k-50k): service pages + 35 protected click-bearing subservice pages
+//   C (2k-10k):  main page only (inline service links to /services/... + protected fitzgerald/post-demolition)
+//   D (<2k/CDP): main page only (inline service links to /services/...)
 const pop = location.population ?? 0;
 const isTierA = pop >= 50000;
-const hasServicePages = pop >= 2000 && pop < 50000;      // Tiers B + C get service pages
-const hasSubservicePages = pop >= 10000 && pop < 50000;  // Only Tier B gets subservice pages
+const hasServicePages = pop >= 10000 && pop < 50000;      // Tier B only
+const hasSubservicePages = pop >= 10000 && pop < 50000;  // Protected Tier B subservices only
+const parentCountyUrl = `/counties/${countySlug(location.county)}/`;
 
 // Breadcrumbs
 const breadcrumbs = [
@@ -119,10 +121,10 @@ const pageSchema = {
       </nav>
 
       <div class="max-w-3xl">
-        <div class="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-full mb-4 font-heading" style="background:#C41C1C; color:white">
+        <a href={parentCountyUrl} class="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-full mb-4 font-heading transition-opacity hover:opacity-90" style="background:#C41C1C; color:white">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-          {location.county} County, Georgia
-        </div>
+          {location.county} County, Georgia →
+        </a>
         <h1 class="font-bold text-white mb-5 font-heading" style="font-size:clamp(2rem,5vw,3.2rem); line-height:1.15">
           Demolition services in {location.name}, GA
         </h1>
@@ -195,7 +197,7 @@ const pageSchema = {
             <Image src="/images/content/building-demolition.webp" alt={`Licensed demolition contractors operating excavator in ${location.name}, ${location.county} County, Georgia`} width={800} height={360} class="w-full h-auto object-cover" style="max-height:360px" loading="lazy" />
           </div>
 
-          <!-- Services Grid: Tier A (deep inline) vs Tier B/C (combo links) -->
+          <!-- Services Grid: Tier A (deep inline), Tier B (combo links + protected subservices), Tier C/D (statewide service hub links) -->
           {isTierA && (
           <div>
             <h2 class="font-bold mb-6 font-heading" style="font-size:1.8rem; color:#1A1A1A">
@@ -204,14 +206,17 @@ const pageSchema = {
             <div class="space-y-5">
               {mainServices.map(cat => (
                 <div class="p-5 rounded-xl" style="border:1px solid #E5E7EB; background:white">
-                  <h3 class="font-semibold mb-2 font-heading" style="color:#1A1A1A; font-size:1.05rem">{cat.name}</h3>
+                  <div class="flex items-center justify-between gap-3 mb-2">
+                    <h3 class="font-semibold font-heading" style="color:#1A1A1A; font-size:1.05rem">{cat.name}</h3>
+                    <a href={`/services/${cat.slug}/`} class="text-xs font-semibold font-heading hover:underline shrink-0" style="color:#C41C1C">View service →</a>
+                  </div>
                   <p class="text-sm leading-relaxed font-body mb-3" style="color:#6B7280">{cat.description}</p>
                   <div class="flex flex-wrap gap-2">
                     {cat.subServices.slice(0, 8).map(sub => (
-                      <span class="px-2.5 py-1 text-xs rounded-full font-body" style="background:#F5F3EF; color:#4B5563">{sub.name}</span>
+                      <a href={`/services/${cat.slug}/${sub.slug}/`} class="px-2.5 py-1 text-xs rounded-full font-body hover:bg-primary-50 hover:text-primary-700 transition-colors" style="background:#F5F3EF; color:#4B5563">{sub.name}</a>
                     ))}
                     {cat.subServices.length > 8 && (
-                      <span class="px-2.5 py-1 text-xs rounded-full font-body" style="background:#FEF2F2; color:#C41C1C">+{cat.subServices.length - 8} more</span>
+                      <a href={`/services/${cat.slug}/`} class="px-2.5 py-1 text-xs rounded-full font-body hover:underline" style="background:#FEF2F2; color:#C41C1C">+{cat.subServices.length - 8} more</a>
                     )}
                   </div>
                 </div>
@@ -237,7 +242,7 @@ const pageSchema = {
                   <ul class="space-y-1.5">
                     {hasSubservicePages && cat.subServices.filter(sub => !WAVE1_PRUNED_SUBSERVICES.has(sub.slug)).slice(0, 5).map(sub => (
                       <li>
-                        <a href={`/locations/${location.slug}/${cat.slug}/${sub.slug}/`} class="text-xs font-body hover:text-primary-600 transition-colors" style="color:#6B7280">
+                        <a href={isProtectedCitySubservice(location.slug, cat.slug, sub.slug) ? `/locations/${location.slug}/${cat.slug}/${sub.slug}/` : `/services/${cat.slug}/${sub.slug}/`} class="text-xs font-body hover:text-primary-600 transition-colors" style="color:#6B7280">
                           → {sub.name}
                         </a>
                       </li>
@@ -248,6 +253,32 @@ const pageSchema = {
                   </ul>
                 </div>
               ))}
+            </div>
+          </div>
+          )}
+
+          {!hasServicePages && !isTierA && (
+          <div>
+            <h2 class="font-bold mb-6 font-heading" style="font-size:1.8rem; color:#1A1A1A">
+              Services available in {location.name}
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {mainServices.map(cat => {
+                const catHref = isProtectedTierCService(location.slug, cat.slug)
+                  ? `/locations/${location.slug}/${cat.slug}/`
+                  : `/services/${cat.slug}/`;
+                return (
+                <div class="p-5 rounded-xl transition-all" style="border:1px solid #E5E7EB; background:white">
+                  <div class="flex items-center justify-between mb-2">
+                    <h3 class="font-semibold text-sm font-heading" style="color:#1A1A1A">{cat.name}</h3>
+                    <a href={catHref} class="text-xs font-semibold font-heading transition-colors hover:underline" style="color:#C41C1C">
+                      Explore →
+                    </a>
+                  </div>
+                  <p class="text-xs leading-relaxed font-body" style="color:#6B7280">{cat.description}</p>
+                </div>
+                );
+              })}
             </div>
           </div>
           )}
@@ -418,7 +449,7 @@ const pageSchema = {
                 "Free on-site estimates",
                 "Georgia EPD compliant",
                 "Fast statewide mobilization",
-                "Permit handling included"
+                "Written permit & utility checklist"
               ].map(item => (
                 <li class="flex items-center gap-2 text-sm font-body" style="color:#4B5563">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#C41C1C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="m20 6-11 11-5-5"/></svg>
@@ -444,7 +475,10 @@ const pageSchema = {
                   </li>
                 ))}
               </ul>
-              <a href="/locations/" class="block text-center mt-4 text-xs font-semibold font-heading transition-colors hover:text-primary-700" style="color:#C41C1C">
+              <a href={parentCountyUrl} class="block text-center mt-4 text-xs font-semibold font-heading transition-colors hover:text-primary-700" style="color:#C41C1C">
+                All {location.county} County communities →
+              </a>
+              <a href="/locations/" class="block text-center mt-2 text-xs font-semibold font-heading transition-colors hover:text-primary-700" style="color:#6B7280">
                 576 cities across Georgia →
               </a>
             </div>

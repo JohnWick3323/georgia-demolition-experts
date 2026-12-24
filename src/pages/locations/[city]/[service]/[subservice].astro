@@ -4,22 +4,22 @@ import Header from '../../../../components/Header.astro';
 import Footer from '../../../../components/Footer.astro';
 import CTASection from '../../../../components/CTASection.astro';
 import ContactForm from '../../../../components/ContactForm.astro';
-import { mainServices, WAVE1_PRUNED_SUBSERVICES, type SubService, type MainService } from '../../../../data/services';
+import { mainServices, WAVE1_PRUNED_SUBSERVICES, isProtectedCitySubservice, type SubService, type MainService } from '../../../../data/services';
 import { getContentForService, type ServiceContentSections } from '../../../../data/services/common-content';
 import { buildLocalParagraph, buildAreasServed, buildLocalFaqs } from '../../../../data/services/local-context';
 import { locations, type Location } from '../../../../data/locations';
 import { site } from '../../../../data/site';
 
 export function getStaticPaths() {
-  // 4-tier pruning: subservice pages ONLY for Tier B (10k-50k) — the sweet spot.
-  // Tier C (2k-10k) gets service pages but no subservice; A/D get main only.
+  // Wave 2 smart consolidation: generate ONLY the 35 proven click-bearing Tier B city/service/subservice pages.
+  // All other Tier B subservice URLs 301-redirect (1 hop) to /locations/:city/:service/ via Cloudflare Pages Function.
   const expandableLocations = locations.filter(
     (loc) => (loc.population ?? 0) >= 10000 && (loc.population ?? 0) < 50000
   );
   return expandableLocations.flatMap(loc =>
     mainServices.flatMap(ms =>
       ms.subServices
-        .filter(sub => !WAVE1_PRUNED_SUBSERVICES.has(sub.slug))
+        .filter(sub => !WAVE1_PRUNED_SUBSERVICES.has(sub.slug) && isProtectedCitySubservice(loc.slug, ms.slug, sub.slug))
         .map(sub => ({
           params: { city: loc.slug, service: ms.slug, subservice: sub.slug },
           props: { location: loc, category: ms, subService: sub }
@@ -44,7 +44,10 @@ const title = titleFull.length > 60
   ? `${subService.name} ${location.name}, GA | Georgia Demo Pros`
   : titleFull;
 
-const description = `Licensed ${subService.name.toLowerCase()} in ${location.name}, Georgia. ${location.county} County — serving ${location.name} and all 576 cities across Georgia with professional demolition. Free estimates.`;
+const descriptionRaw = `Licensed ${subService.name.toLowerCase()} in ${location.name}, GA (${location.county} County). Insured crews, C&D disposal & free on-site estimates.`;
+const description = descriptionRaw.length > 155
+  ? `Licensed ${subService.name.toLowerCase()} in ${location.name}, GA. ${location.county} County crews & free estimates.`
+  : descriptionRaw;
 
 // Unique local paragraph (real per-city data: soil, water, landmarks, county)
 const localParagraph = buildLocalParagraph(location, subService.name);
@@ -360,9 +363,9 @@ const combinedSchema = JSON.stringify({
             <ul class="space-y-2">
               {siblingSubServices.slice(0, 6).map(s => (
                 <li>
-                  <a href={`/locations/${location.slug}/${category.slug}/${s.slug}/`} class="flex items-center gap-2 text-sm transition-colors hover:text-primary-600 font-body text-neutral-500">
+                  <a href={isProtectedCitySubservice(location.slug, category.slug, s.slug) ? `/locations/${location.slug}/${category.slug}/${s.slug}/` : `/services/${category.slug}/${s.slug}/`} class="flex items-center gap-2 text-sm transition-colors hover:text-primary-600 font-body text-neutral-500">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#C41C1C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><polyline points="9 18 15 12 9 6"/></svg>
-                    {s.name} in {location.name}
+                    {s.name}{isProtectedCitySubservice(location.slug, category.slug, s.slug) ? ` in ${location.name}` : ' (GA)'}
                   </a>
                 </li>
               ))}

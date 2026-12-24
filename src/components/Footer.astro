@@ -66,6 +66,11 @@ const topCities = locations.slice(0, 10);
             </li>
           ))}
           <li>
+            <a href="/counties/" class="text-sm font-semibold transition-colors" style="color:#EF4444; font-family:'Outfit',sans-serif" onmouseover="this.style.color='#FCA5A5'" onmouseout="this.style.color='#EF4444'">
+              All 159 Counties →
+            </a>
+          </li>
+          <li>
             <a href="/locations/" class="text-sm font-semibold transition-colors" style="color:#EF4444; font-family:'Outfit',sans-serif" onmouseover="this.style.color='#FCA5A5'" onmouseout="this.style.color='#EF4444'">
               All 576 Cities →
             </a>
@@ -80,6 +85,7 @@ const topCities = locations.slice(0, 10);
           {[
             { href: '/costs/', label: 'Cost Calculator & Guides' },
             { href: '/permits/', label: 'Georgia Permits Guide' },
+            { href: '/counties/', label: 'All 159 Counties' },
             { href: '/credentials/', label: 'Credentials & COI' },
             { href: '/disposal/', label: 'Disposal & Recycling' },
             { href: '/about/', label: 'About Us' },

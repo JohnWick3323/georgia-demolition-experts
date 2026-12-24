@@ -55,3 +55,38 @@ const frameHeight = compact ? (site.ghlShortFormId ? '460px' : '600px') : '831px
   ></iframe>
 </div>
 <script src="https://link.westlanddre.com/js/form_embed.js"></script>
+<script is:inline>
+  if (!window.__gdFormMsgListener) {
+    window.__gdFormMsgListener = true;
+    window.addEventListener('message', function (event) {
+      if (event.origin !== 'https://link.westlanddre.com') return;
+      try {
+        var raw = event.data;
+        var isSubmit = false;
+        if (typeof raw === 'string') {
+          var lower = raw.toLowerCase();
+          isSubmit = lower.indexOf('form_submit') > -1 || lower.indexOf('form-submit') > -1;
+        } else if (raw && typeof raw === 'object') {
+          var typeStr = String(raw.type || raw.event || raw.action || '').toLowerCase();
+          isSubmit = typeStr === 'form_submit' || typeStr === 'form-submit' || typeStr === 'submit';
+        }
+        if (!isSubmit) return;
+
+        var allowedHosts = ['georgiademolitionandremoval.com', 'www.georgiademolitionandremoval.com'];
+        var isProd = allowedHosts.indexOf(window.location.hostname) > -1;
+        var tz = '';
+        try { tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').toLowerCase(); } catch (err) {}
+        var isInternal = tz === 'asia/karachi' || window.localStorage.getItem('gd_internal_traffic') === '1';
+
+        if (isProd && !isInternal && window.dataLayer && !window.sessionStorage.getItem('gd_lead_tracked')) {
+          window.sessionStorage.setItem('gd_lead_tracked', '1');
+          window.dataLayer.push({
+            event: 'generate_lead',
+            lead_source: 'ghl_estimate_form',
+            page_path: window.location.pathname
+          });
+        }
+      } catch (e) {}
+    });
+  }
+</script>
